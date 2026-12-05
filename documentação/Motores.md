@@ -1,6 +1,6 @@
 # Motores
 
-A classe `Motores` é responsável por controlar os motores e servos da placa do novo brick. Ela fornece métodos para configurar velocidades, direções, ângulos e modos de operação dos motores e servos, além de realizar a comunicação com a placa via porta serial com suporte a controle PID.
+A classe `PlacaMariola` é responsável por controlar os motores e servos da placa do novo brick. Ela fornece métodos para configurar velocidades, direções, ângulos e modos de operação dos motores e servos, além de realizar a comunicação com a placa via porta serial com suporte a controle PID.
 
 ---
 
@@ -47,7 +47,7 @@ Construtor da classe. Inicializa os atributos e configura a comunicação serial
 ### `__del__(self)`
 Destrutor da classe (roda quando o programa termina). Manda os motores pararem, desliga a ventoinha e o
 buzzer se estiverem em uso e fecha a porta serial. Desde 10/11/2026 o comando de parar é enviado também
-com `Motores()` / `Motores(False)` (antes só saía com `Motores(True)`). Programa morto com `kill` não
+com `PlacaMariola()` / `PlacaMariola(False)` (antes só saía com `PlacaMariola(True)`). Programa morto com `kill` não
 passa por aqui: os motores só param no timeout de 5 s do firmware.
 
 ---
@@ -152,7 +152,7 @@ Define a potência (PWM) dos motores 1 e 2.
 
 ### `para_motores(self)`
 Para todos os motores: velocidade 0 nos quatro e nenhum giro por ângulo pendente. O modo de freio continua
-o do `set_modo_freio`. Com `Motores(False)` só preenche a lista: chame `atualiza_motores()` depois.
+o do `set_modo_freio`. Com `PlacaMariola(False)` só preenche a lista: chame `atualiza_motores()` depois.
 
 Desde 10/11/2026 o comando mantém o tipo do último enviado (4x4 ou normal). Antes ia sempre como 4x4, e
 nesse modo o firmware copia nos motores 3 e 4 o que faz nos motores 1 e 2, inclusive as correções do
@@ -404,6 +404,29 @@ bits 2-3 resultado).
 
 ---
 
+## PWM máximo (firmware de 25/11/2026)
+
+### `set_pwm_maximo(self, valor)` · `pwm_maximo(self)`
+Teto do PWM nos 4 canais de motor, de 1 a 255 (255 = sem limite). Fica na EEPROM do brick
+(endereço 33; EEPROM vazia = 255) e vale na hora. O firmware só grava se o valor mudou.
+
+- **Corte, não escala:** a `setMotorPWMSpeed` do firmware corta em ±teto tudo o que vai para a ponte
+  H: potência, saída do PID, freio travado, motores 3 e 4 e a própria calibração. Com teto 150 toda
+  potência acima de 59% dá 150.
+- O PID também fica limitado no teto (`SetOutputLimits` e o integral), para não acumular uma
+  potência que o motor não vai receber.
+- A calibração mede sob o teto: mudou o valor, calibre de novo. Sem recalibrar, as velocidades que
+  pedem mais que o teto saturam.
+- `set_pwm_maximo` dá `ValueError` fora de 1 a 255 e `Exception` se o brick não confirmar;
+  `pwm_maximo()` devolve `None` se o brick não responder (firmware anterior, que ignora o comando).
+
+Protocolo: `CONFIGURA_PWM_MAXIMO` (0xEB) `[0xEB, valor, 0, ...]`, 1 a 255 grava, 0 só consulta;
+resposta de 3 bytes `[0xEB, teto, 0]`. Na placa de motor externa é o modo 18
+(`MODO_SET_PWM_MAXIMO`, `buf[2]` = valor, resposta com o teto em `resp[2]`; EEPROM endereço 36), na
+lib `PlacaControleMotor.set_pwm_maximo()` / `pwm_maximo()`.
+
+---
+
 ## Exceções
 A classe pode lançar exceções em várias situações, como:
 - Erros de comunicação serial.
@@ -414,10 +437,10 @@ A classe pode lançar exceções em várias situações, como:
 ## Exemplo de Uso
 
 ```python
-from motores import Motores
+from placaMariola import PlacaMariola
 
-# Inicializa a classe Motores
-motores = Motores(atualiza_instantaneo=True)
+# Inicializa a classe PlacaMariola
+motores = PlacaMariola(atualiza_instantaneo=True)
 
 # Define a velocidade dos motores
 motores.velocidade_motor(1, 100)

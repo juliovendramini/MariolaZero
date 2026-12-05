@@ -10,7 +10,7 @@ import time
 
 from pinosDigitais import PinosDigitais
 from giroscopio import Giroscopio
-from motores import Motores
+from placaMariola import PlacaMariola
 from placaControleMotor import PlacaControleMotor
 from portas import Portas
 from sensorCorReflexao import CorReflexao
@@ -21,8 +21,8 @@ MM_POR_CONTAGEM = math.pi * 70 / (17 * 34 * 2)    # roda de 70 mm, encoder do Ma
 PAREDE_LADO = 150                                 # mm: menos que isso = tem parede
 PAREDE_FRENTE = 200
 
-motores = Motores(False)
-motores.direcao_motor(2, Motores.INVERTIDO)
+motores = PlacaMariola(False)
+motores.direcao_motor(2, PlacaMariola.INVERTIDO)
 barramento = Portas().abre_porta_serial(Portas.SERIAL1, 250000, timeout=0.005)
 placas = [PlacaControleMotor(barramento, 8), PlacaControleMotor(barramento, 51)]
 placas[1].direcao_motor(PlacaControleMotor.INVERTIDO)

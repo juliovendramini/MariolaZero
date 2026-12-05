@@ -106,6 +106,8 @@ class Servidor:
             if op == 'placa_quadro':
                 res = FW.placa_pacote(w.fw_placas.get(r['porta'], {}), bytes(r['f']), w.t)
                 return {'r': list(res[0]), 'd': res[1]} if res else {'r': None}
+            if op == 'rumo':
+                return {'v': w.rumo_norte()}
             if op == 'giro':
                 return {'v': w.giro()}
             if op == 'imu':
@@ -131,6 +133,12 @@ class Servidor:
                 if idx is None:
                     return {'d': None}
                 return {'d': w.vl53(idx)}
+            if op == 'vl53l7':
+                idx = w.vl53l7_por_canal(r['canal'])
+                if idx is None:
+                    return {'d': None}
+                d, s, refl = w.vl53l7(idx, int(r.get('res', 8)))
+                return {'d': d, 's': s, 'r': refl}
             if op == 'tcs':
                 idx = r.get('idx')
                 if idx is None:

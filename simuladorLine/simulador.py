@@ -58,6 +58,14 @@ def main():
                     help='(sem janela) grava neste arquivo .jsonl, a cada 50 ms, o que o robô fez e o que '
                          'o programa leu e mandou (sim/registro.py; quem lê é o tutor/resumo.py)')
     ap.add_argument('--editor', action='store_true', help='abre direto no editor de mapas')
+    ap.add_argument('--grava-camera', default=None, metavar='PASTA',
+                    help='grava os quadros que o programa lê da câmera de linha em PASTA/imagens e a máscara '
+                         'de classes (0 fundo, 1 linha, 2 verde, 3 vermelho, 4 prata, 255 ignorar) em '
+                         'PASTA/mascaras, para treinar rede de segmentação (robô com "camera_linha")')
+    ap.add_argument('--grava-intervalo', type=float, default=0.3, metavar='S',
+                    help='(com --grava-camera) no máximo um quadro a cada S segundos simulados (padrão 0.3)')
+    ap.add_argument('--grava-so-foto', action='store_true',
+                    help='(com --grava-camera) grava só as fotos, sem as máscaras')
     a = ap.parse_args()
 
     robo = a.robo
@@ -83,6 +91,13 @@ def main():
     sim.modo_lop = a.lop
     sim.set_fator(a.velocidade)
     sim.pasta_trabalho = a.pasta_trabalho
+    if a.grava_camera:
+        sim.grava_camera = os.path.abspath(a.grava_camera)
+        sim.grava_intervalo = a.grava_intervalo
+        sim.grava_mascara = not a.grava_so_foto
+        if not cfg.get('camera_linha'):
+            print(f'aviso: o robô {os.path.basename(robo)} não tem câmera de linha: --grava-camera não grava nada '
+                  f'(use --robo robo_4x4_camera.json)')
     if a.semente_bolinhas is not None:
         sim.jogar_bolinhas(a.semente_bolinhas)
 

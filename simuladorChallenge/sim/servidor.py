@@ -104,6 +104,8 @@ class Servidor:
             if op == 'placa_quadro':
                 res = FW.placa_pacote(rb.fw_placas.get(r['porta'], {}), bytes(r['f']), w.t)
                 return {'r': list(res[0]), 'd': res[1]} if res else {'r': None}
+            if op == 'rumo':
+                return {'v': rb.rumo_norte()}
             if op == 'giro':
                 return {'v': rb.giro()}
             if op == 'giro_reset':

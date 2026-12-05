@@ -37,7 +37,7 @@ class Mariola:
         self.buf += dados
         out = []
         while len(self.buf) >= 10:
-            if self.buf[0] < 0xEC or self.buf[0] > 0xFD:     # 0xEC-0xEF: buzzer (firmware de 26/10/2026)
+            if self.buf[0] < 0xEB or self.buf[0] > 0xFD:     # 0xEC-0xEF: buzzer (26/10/2026); 0xEB: PWM máximo (25/11/2026)
                 del self.buf[0]          # firmware: byte desconhecido é descartado um a um
                 continue
             f = bytes(self.buf[:10])
@@ -69,8 +69,13 @@ class BarramentoMotores:
 
 
 class Giroscopio:
-    """Placa do giroscópio (giroscopio.py): recebe o modo (1 byte) e responde 8 bytes.
-    Trocar entre GYRO e GYRO2 zera o eixo Z; o modo GYRO_CAL calibra e responde 1 byte."""
+    """Placa do giroscópio (giroscopio.py): recebe o modo (1 byte) e responde.
+    GYRO/GYRO2 (0/1): 8 bytes (X, Y, Z e as amostras por segundo, que aqui vão 0).
+    GYRO_MAG/GYRO_MAG2 (5/6): 10 bytes, os mesmos 8 e o rumo da bússola (LIS3MDL, firmware de 02/12/2026):
+    0-359 a partir do norte, sentido horário, ou -1 sem magnetômetro ("magnetometro": true no
+    giroscopio do robo.json; norte = para cima no mapa, ou "rumo_cima_graus").
+    Trocar de modo zera o Z (como no firmware). GYRO_CAL (2) calibra e responde 1 byte; MAG_CAL (7)
+    calibra a bússola e responde 1 (0 sem magnetômetro), sem precisar das 2 voltas do robô de verdade."""
 
     def __init__(self, nome):
         self.ultimo = None
@@ -78,18 +83,30 @@ class Giroscopio:
     def recebe(self, dados):
         out = []
         con = cliente.conexao
+        gc = cliente.config['giroscopio']
         for b in dados:
-            if b in (0, 1):
-                if self.ultimo in (0, 1) and b != self.ultimo:
+            if b in (0, 1, 5, 6):
+                if self.ultimo is not None and b != self.ultimo:
                     con.chamar('giro_reset')
                 self.ultimo = b
                 v = con.chamar('giro')['v']
-                out.append((struct.pack('>hhh', *[_i16(x) for x in v]) + b'\x00\x00', 0.0006))
+                resp = struct.pack('>hhh', *[_i16(x) for x in v]) + b'\x00\x00'
+                if b in (5, 6):
+                    rumo = con.chamar('rumo')['v']
+                    resp += struct.pack('>h', -1 if rumo is None else int(rumo) % 360)
+                out.append((resp, 0.0006))
             elif b == 2:
                 con.chamar('giro_reset')
                 self.ultimo = None
-                t = float(cliente.config['giroscopio'].get('tempo_calibracao_s', 2.0))
+                t = float(gc.get('tempo_calibracao_s', 2.0))
                 out.append((b'\x01', t))
+            elif b == 7:
+                con.chamar('giro_reset')
+                self.ultimo = b
+                if gc.get('magnetometro'):
+                    out.append((b'\x01', float(gc.get('tempo_calibracao_mag_s', 8.0))))
+                else:
+                    out.append((b'\x00', 0.001))
         return out
 
 

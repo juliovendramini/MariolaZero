@@ -29,7 +29,7 @@ exemplo, se o Python travar, a plaquinha percebe que ficou **5 s sem ordens** e 
 |---|---|---|---|
 | **MOTOR 1, MOTOR 2** | 2 | PWM1, PWM2, GND, 5V, ENCODER_DIR, ENCODER_CLK | motores **com encoder** |
 | **MOTOR 3, MOTOR 4** | 2 | 2 fios | motores **sem encoder** |
-| **SERVOS 1–4** | 4 | SINAL, 5V, GND | servos comuns de hobby (o 4 também pode ser uma 2ª fita de LEDs: [`set_led_rgb_*_porta4`](referencia/motores.md)) |
+| **SERVOS 1–4** | 4 | SINAL, 5V, GND | servos comuns de hobby (o 4 também pode ser uma 2ª fita de LEDs: [`set_led_rgb_*_porta4`](referencia/placaMariola.md)) |
 | **LEDs** | 1 | SINAL, 5V, GND | a fita dos **10 LEDs RGB** (WS2812B) do Mariola (`set_led_rgb_all/one`) |
 | **DEBUG/PWM** | 1 | SINAL, 5V, GND | do ATmega: o **TX do serial de debug** dele (115200 bps), o **PWM da ventoinha** (`set_ventoinha`) ou o **buzzer** (`toca_som`) |
 | **SERIAIS 1, 2, 3** | 3 | TX, RX, GND, 5V | placas e sensores seriais (conversores USB dentro do brick) |
@@ -50,7 +50,7 @@ para a direita: **SERVOS 1, 2, 3, 4**, **LEDs** e **DEBUG/PWM**. Os LEDs RGB do 
 ligados na coluna LEDs. A DEBUG/PWM é uma coisa de cada vez: enquanto a ventoinha e o buzzer não
 são usados, é o debug do ATmega; depois do primeiro `set_ventoinha` (ou do primeiro som do buzzer),
 vira a ventoinha (ou o buzzer) até o brick reiniciar: só o primeiro dos dois que for usado funciona
-(veja a [referência](referencia/motores.md)). Os servos funcionam junto com qualquer um deles. Não
+(veja a [referência](referencia/placaMariola.md)). Os servos funcionam junto com qualquer um deles. Não
 confunda com a porta de debug do Banana Pi, que fica na lateral (abaixo).
 
 ### A lateral do brick
@@ -112,7 +112,7 @@ na equipe evita confusão:
 ```
  main.py:   motores.velocidade_motores(40, 40)
               │
- motores.py:  monta um pacote de 10 bytes  [0xFC, 40, 40, 0, 0, ...]
+ placaMariola.py:  monta um pacote de 10 bytes  [0xFC, 40, 40, 0, 0, ...]
               │  pyserial
  Linux:       /dev/ttyUSB... (serial interna, 250000 baud)
               │

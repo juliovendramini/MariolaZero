@@ -1,0 +1,33 @@
+{
+ "nome": "pista_treino_competicao",
+ "_comentario": "Mesa de treino da competição (foto do Julio de 25/11/2026). Tabuleiro de 7 x 3 ladrilhos oficiais (calibrado pelas emendas, erro < 10 mm) e a área de resgate à direita, mais alta e cortada na foto. Ladrilhos: os oficiais que casaram (o reconhecimento automático deu nota < 4 mm na maioria); os verdes decididos olhando a foto. Suposto: largada no T da esquerda embaixo (tile-55), indo para o norte; a subida com a lombada (cano branco) em (2,2)-(4,2) com 10° (chute: sobe, plano, desce); o bloco de madeira em cima da linha em (5,0) virou obstáculo de 9 x 9 x 18 cm (medir); o C (tile-28) e o semicírculo (tile-81-1) oficiais têm 2 verdes e na foto só aparece 1; o canto escondido pelo bloco (5,0) e o V de (5,1) ficaram nos oficiais mais parecidos (tile-80 e tile-4); a área está no chão (na pista ela é mais alta, com rampa), 4 x 3, entrada pelo oeste na fileira de cima (onde a linha chega), triângulo verde no NE e vermelho no SO, saída no leste com a chegada depois (a foto não mostra nada disso). Medir no campo: altura da subida da lombada, tamanho do bloco, a área inteira (entrada, saída, triângulos, rampa).",
+ "largura": 12,
+ "altura": 3,
+ "inicio": [0, 2],
+ "inicio_dir": "N",
+ "ladrilhos": {
+  "0,2": {"tipo": "tile-55", "rot": 180, "_obs": "largada suposta: T no fim da linha"},
+  "0,1": "tile-59 90",
+  "0,0": {"tipo": "tile-24", "rot": 270, "_obs": "quinas em degrau"},
+  "1,0": {"tipo": "tile-28", "rot": 180, "_obs": "o C; na foto só o verde da direita aparece"},
+  "2,0": "tile-3 0",
+  "2,1": {"tipo": "tile-15", "rot": 0, "_obs": "T com verde no noroeste: vira para o oeste"},
+  "1,1": {"tipo": "tile-30", "rot": 90, "_obs": "cruzamento com verde no sudeste: vira para o sul"},
+  "1,2": "tile-58 270",
+  "2,2": {"tipo": "tile-0", "rot": 0, "rampa": {"sobe": "L", "graus": 10}, "lombadas": [{"u": 139, "v": 150, "ang": 90, "comp": 205}], "_obs": "sobe; cano branco atravessado (lombada)"},
+  "3,2,1": {"tipo": "tile-0", "rot": 0, "_obs": "alto da subida"},
+  "4,2": {"tipo": "tile-0", "rot": 0, "rampa": {"sobe": "O", "graus": 10}, "_obs": "desce"},
+  "5,2": {"tipo": "tile-30", "rot": 0, "_obs": "cruzamento com verde no nordeste: na ida segue, na volta vira para o norte"},
+  "6,2": {"tipo": "tile-16_2", "rot": 270, "_obs": "T com 2 verdes: volta"},
+  "5,1": {"tipo": "tile-4", "rot": 180, "_obs": "canto (vem do sul, vai para o oeste) e o V (do norte para o leste)"},
+  "4,1": {"tipo": "tile-49", "rot": 0, "_obs": "gap"},
+  "3,1": {"tipo": "tile-81-1", "rot": 270, "_obs": "semicírculo; na foto só o verde da direita aparece"},
+  "3,0": "tile-12 270",
+  "4,0": {"tipo": "025", "rot": 180, "_obs": "zigue-zague"},
+  "5,0": {"tipo": "tile-80", "rot": 90, "obstaculos": [{"u": 165, "v": 150, "larg": 90, "comp": 90, "altura": 180, "massa_kg": 1.0}], "_obs": "bloco de madeira em cima da linha (o canto está escondido por ele)"},
+  "6,1": "tile-21 90",
+  "6,0": {"tipo": "tile-12", "rot": 270, "_obs": "curva que sobe para a entrada da área"},
+  "11,2": {"tipo": "chegada", "rot": 0, "_obs": "suposta (a foto não mostra)"}
+ },
+ "zona_resgate": {"x": 7, "y": 0, "larg": 4, "alt": 3, "entrada": {"lado": "O", "i": 0}, "saida": {"lado": "L", "i": 2}, "verde": "NE", "vermelho": "SO", "detritos": 0}
+}

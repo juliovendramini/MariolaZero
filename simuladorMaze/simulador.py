@@ -47,10 +47,19 @@ def main():
     ap.add_argument('--pasta-trabalho', default=None,
                     help='pasta em que o programa roda e onde ficam os arquivos da rodada, como o checkpoint '
                          '(padrão: a pasta do programa; o avalia.py e o lote.py usam uma cópia por rodada)')
+    ap.add_argument('--ladrilho-variavel', type=float, default=None, metavar='MM',
+                    help='ladrilhos de 300-MM a 300+MM mm de eixo a eixo (ex.: 20 = de 28 a 32 cm, como nas '
+                         'pistas oficiais), uma medida por coluna e por linha, sorteadas pela semente; 0 = todos de 300')
     a = ap.parse_args()
 
     cfg = carregar_cfg(a.robo)
     mapa = Mapa.carregar(a.mapa) if a.mapa and os.path.exists(a.mapa) else Mapa()
+    if a.ladrilho_variavel is not None:
+        mapa.sorteia_ladrilhos(a.ladrilho_variavel, a.semente if a.semente is not None else mapa.semente)
+    if mapa.tem_ladrilho_variavel():
+        xs, ys = mapa.grade()
+        print('[simulador] ladrilhos (mm): colunas', [round(xs[i + 1] - xs[i]) for i in range(mapa.colunas)],
+              '| linhas', [round(ys[i + 1] - ys[i]) for i in range(mapa.linhas)])
     programa = a.programa if a.programa and os.path.exists(a.programa) else None
     if a.programa and not programa:
         print(f'aviso: programa {a.programa} não encontrado')

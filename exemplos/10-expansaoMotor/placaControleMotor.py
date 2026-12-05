@@ -40,6 +40,7 @@ class PlacaControleMotor:
     MODO_SET_KP_FREIO = 11
     MODO_SET_KD_FREIO = 12
     MODO_SET_DELTA_FREIO = 13
+    MODO_SET_PWM_MAXIMO = 18
 
     FREIO_BREAK = 0
     FREIO_TRAVADO = 1
@@ -544,6 +545,35 @@ class PlacaControleMotor:
             time.sleep(0.005)
 
         return None
+
+    def set_pwm_maximo(self, valor):
+        """PWM máximo do motor desta placa, de 1 a 255 (255 = sem limite, o padrão). Fica salvo na EEPROM
+        da placa (só grava se mudou) e vale na hora. É um corte: o motor nunca recebe mais que isso, em
+        nenhum modo (potência, velocidade, freio travado). Com 150, toda potência acima de 59% dá 150.
+        A calibração também mede com o limite: mudou o valor, calibre de novo (calibrar()).
+        Precisa do firmware de 25/11/2026 ou mais novo.
+
+        Returns:
+            True, ou Exception se a placa não confirmou
+        """
+        valor = int(valor)
+        if not 1 <= valor <= 255:
+            raise ValueError('O PWM máximo vai de 1 a 255 (255 = sem limite)')
+        if self._envia_pwm_maximo(valor) != valor:
+            raise Exception(f'PlacaControleMotor {self.id_equipamento}: erro ao salvar o PWM máximo '
+                            '(precisa do firmware de 25/11/2026 ou mais novo)')
+        return True
+
+    def pwm_maximo(self):
+        """PWM máximo salvo na placa (1 a 255; 255 = sem limite). None se a placa não respondeu
+        (firmware anterior a 25/11/2026, que não tem o limite)."""
+        return self._envia_pwm_maximo(0)  # 0 = só consulta
+
+    def _envia_pwm_maximo(self, valor):
+        resposta = self.envia_comando(self.MODO_SET_PWM_MAXIMO, valor)
+        if resposta is None or resposta['modo'] != self.MODO_SET_PWM_MAXIMO:
+            return None
+        return resposta['estado']  # resp[2] = PWM máximo em uso
 
     def _enviar_constante_pid(self, modo, valor, tentativas=3):
         """Envia uma constante PID para o equipamento.

@@ -4,7 +4,7 @@
 import random
 from time import sleep
 from portas import Portas
-from motores import Motores
+from placaMariola import PlacaMariola
 from placaControleMotor import PlacaControleMotor
 from placaControleServo import PlacaControleServo
 import portas
@@ -34,8 +34,8 @@ posicao = 0
 potencia = 0
 zona_morta = 5
 
-motores = Motores(True);
-motores.direcao_motor(2, Motores.INVERTIDO)
+motores = PlacaMariola(True);
+motores.direcao_motor(2, PlacaMariola.INVERTIDO)
 # calibracao = motor1.calibrar()
 # print(calibracao)
 # calibracao = motor2.calibrar()
@@ -48,7 +48,7 @@ print(resultado)
 resultado = motor2.reset()
 print(resultado)
 
-motor1.direcao_motor(Motores.INVERTIDO)
+motor1.direcao_motor(PlacaMariola.INVERTIDO)
 
 # print("-------------------------------------")
 # resultado = motor1.obter_calibracao();
@@ -68,7 +68,7 @@ print(resultado)
 # print(motor1.obter_calibracao())
 # exit()
 sleep(0.5)
-motores.set_modo_freio(Motores.HOLD)
+motores.set_modo_freio(PlacaMariola.HOLD)
 motor1.set_freio(PlacaControleMotor.FREIO_TRAVADO)
 motor2.set_freio(PlacaControleMotor.FREIO_TRAVADO)
 motor1.set_kp_freio(3)

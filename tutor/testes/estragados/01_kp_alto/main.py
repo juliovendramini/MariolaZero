@@ -8,7 +8,7 @@ Robô de esteira, pista do curso (só curvas, sem interseção):
 """
 import time
 
-from motores import Motores
+from placaMariola import PlacaMariola
 from portas import Portas
 from sensorCorReflexao import CorReflexao
 
@@ -19,8 +19,8 @@ KD = 0.0      # quanto corrige pela VARIAÇÃO do erro (amortece o zigue-zague)
 # posição (mm, + = esquerda) de cada um dos 4 canais em relação ao centro do sensor
 Y_CANAIS = [26.6, 8.9, -8.9, -26.6]
 
-motores = Motores(False)
-motores.direcao_motor(2, Motores.INVERTIDO)
+motores = PlacaMariola(False)
+motores.direcao_motor(2, PlacaMariola.INVERTIDO)
 sensor = CorReflexao(Portas.SERIAL6)
 sensor.usa_cores(['branco', 'preto', 'verde', 'vermelho', 'prata'])
 

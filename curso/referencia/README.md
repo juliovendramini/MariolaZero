@@ -9,7 +9,7 @@ mesmas bibliotecas sendo usadas passo a passo.
 | Biblioteca | Página | Liga em |
 |---|---|---|
 | `portas.py` — `Portas` | [portas](portas.md) | — (nomes das portas) |
-| `motores.py` — `Motores` | [motores](motores.md) | interno (placa do Mariola) |
+| `placaMariola.py` — `PlacaMariola` | [placaMariola](placaMariola.md) | interno (placa do Mariola) |
 | `placaControleMotor.py` — `PlacaControleMotor` | [placaControleMotor](placaControleMotor.md) | SERIAL (barramento) |
 | `placaControleServo.py` — `PlacaControleServo` | [placaControleServo](placaControleServo.md) | SERIAL (barramento) |
 | `giroscopio.py` — `Giroscopio` | [giroscopio](giroscopio.md) | SERIAL |
@@ -29,8 +29,8 @@ mesmas bibliotecas sendo usadas passo a passo.
 
 | Quero... | Use |
 |---|---|
-| andar, girar, controlar a velocidade das rodas | `Motores.velocidade_motores` (+ `PlacaControleMotor.velocidade_motor` no 4x4) |
-| andar uma distância certa | encoder: `Motores.estado()` + `angulo_motor()`, ou `move_motores` |
+| andar, girar, controlar a velocidade das rodas | `PlacaMariola.velocidade_motores` (+ `PlacaControleMotor.velocidade_motor` no 4x4) |
+| andar uma distância certa | encoder: `PlacaMariola.estado()` + `angulo_motor()`, ou `move_motores` |
 | girar 90° certinho / andar reto | `Giroscopio.le_angulo_z()` |
 | saber se estou numa rampa | `Giroscopio.le_angulo_x()` |
 | seguir a linha | `CorReflexao.le_reflexao()` |
@@ -41,7 +41,7 @@ mesmas bibliotecas sendo usadas passo a passo.
 | mover a garra e saber se chegou | `PlacaControleServo.move_servo` + `consulta_posicao` |
 | achar as vítimas | `visao.Visao().vitimas()` (Line), `DeteccaoVitimas` (Maze) |
 | esperar o botão de início | `PinosDigitais().botao_pressionado(PinosDigitais.P3)` |
-| mostrar algo no robô | LEDs (`Motores.set_led_rgb_*`), `Tela`, LEDs do `Teclado` |
+| mostrar algo no robô | LEDs (`PlacaMariola.set_led_rgb_*`), `Tela`, LEDs do `Teclado` |
 | escolher um modo sem computador | `Teclado` + `Tela` |
 | medir tempo / lembrar o tempo após reiniciar | `Cronometro` (com arquivo) |
 | ver no simulador o que o programa pensa | `simdebug` |
@@ -50,7 +50,7 @@ mesmas bibliotecas sendo usadas passo a passo.
 
 1. **Crie cada objeto uma vez**, no começo, e reaproveite. Cada criação abre porta, reinicia
    sensor, cria thread.
-2. **Copie as libs para a pasta do projeto.** O programa importa `from motores import Motores`:
+2. **Copie as libs para a pasta do projeto.** O programa importa `from placaMariola import PlacaMariola`:
    o arquivo tem que estar ao lado do `main.py` no robô. No simulador, se não estiver, ele usa a
    cópia `libs_mariola/`.
 3. **Os sensores na serial têm thread**: a leitura é instantânea, devolve o último valor. Os

@@ -37,7 +37,7 @@ frente = VL53L0X(Portas.I2C5)         # sensor ligado no conector I2C5
   `/dev/serial/by-path/`, que não muda.
 * As **SERIAIS 4, 5 e 6** são UARTs do próprio processador (Banana Pi M4 Zero).
 * Pinagem de todas: **TX, RX, GND, 5V** (veja o [módulo 1](../01-o-brick-mariola.md)).
-* `_SERIAL0` começa com `_` porque é de uso interno: só a lib `Motores` usa.
+* `_SERIAL0` começa com `_` porque é de uso interno: só a lib `PlacaMariola` usa.
 
 ### Portas I2C (canais do multiplexador)
 

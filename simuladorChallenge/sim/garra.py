@@ -15,7 +15,7 @@ Garra simples na frente do robô: dois dedos (um servo abre/fecha) num braço qu
 * Lá no alto as garras não estão na física 2D: o Mundo pega as peças delas (pecas()) e derruba o
   cubo da pilha em que elas entrarem.
 
-Os servos são os do Mariola (porta SERVO1..4, lib motores.py: move_servo + atualiza_servos). O ângulo
+Os servos são os do Mariola (porta SERVO1..4, lib placaMariola.py: move_servo + atualiza_servos). O ângulo
 de cada um anda até o alvo com a velocidade do servo; servo solto (ângulo > 180, ou o timeout de 5 s do
 firmware) deixa a garra parada onde está e o braço desce sozinho com o peso.
 """

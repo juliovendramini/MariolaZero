@@ -6,10 +6,10 @@ Roda igual no robô e no simulador:
 """
 import time
 
-from motores import Motores
+from placaMariola import PlacaMariola
 
-motores = Motores(True)                       # True = cada comando já vai para a placa
-motores.direcao_motor(2, Motores.INVERTIDO)   # o motor 2 está espelhado no robô
+motores = PlacaMariola(True)                  # True = cada comando já vai para a placa
+motores.direcao_motor(2, PlacaMariola.INVERTIDO)  # o motor 2 está espelhado no robô
 
 try:
     motores.set_led_rgb_all(0, 80, 0)         # tudo verde: o programa começou

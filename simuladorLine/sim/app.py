@@ -4,6 +4,7 @@ import collections
 import json
 import os
 import random
+import re
 import subprocess
 import sys
 import threading
@@ -45,6 +46,9 @@ class Simulacao:
         # dividiam o checkpoint e uma às vezes morria gravando o arquivo.
         self.pasta_trabalho = None
         self.registro = None          # sim/registro.py (--registro): o que o robô fez na rodada
+        self.grava_camera = None      # --grava-camera: pasta das fotos (e máscaras) da câmera de linha
+        self.grava_intervalo = 0.3
+        self.grava_mascara = True
         self.servidor = Servidor(self, porta)
         self._t_ref = 0.0
         self._real_ref = time.perf_counter()
@@ -229,6 +233,17 @@ class Simulacao:
         env['PYTHONIOENCODING'] = 'utf-8'
         if self.pasta_trabalho:
             env['SIM_PASTA_TRABALHO'] = self.pasta_trabalho     # o rodar.py muda para ela
+        # gravação da câmera de linha (--grava-camera ou a variável SIM_GRAVA_CAMERA): fake_hw/camera.py
+        if self.grava_camera:
+            env['SIM_GRAVA_CAMERA'] = self.grava_camera
+            env['SIM_GRAVA_INTERVALO'] = str(self.grava_intervalo)
+            env['SIM_GRAVA_MASCARA'] = '1' if self.grava_mascara else '0'
+        if env.get('SIM_GRAVA_CAMERA'):
+            env['SIM_GRAVA_CAMERA'] = os.path.abspath(env['SIM_GRAVA_CAMERA'])   # o programa muda de pasta
+            nome = re.sub(r'[^\w-]+', '_', getattr(self.mundo.mapa, 'nome', '') or 'mapa').strip('_') or 'mapa'
+            agora = time.time()       # com os milissegundos: gravações em paralelo não pegam o mesmo nome
+            env['SIM_GRAVA_PREFIXO'] = (f'{nome}_{time.strftime("%Y%m%d-%H%M%S", time.localtime(agora))}'
+                                        f'{int(agora * 1000) % 1000:03d}')
         if self.sincronizado:
             # o robô "liga" sem gastar tempo simulado: a física espera o programa conectar
             with self._cv:

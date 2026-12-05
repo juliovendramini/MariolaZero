@@ -26,7 +26,7 @@ navegacao.py     ← lógica pura (mapa, rotas): sem hardware, dá para testar n
 robo.py          ← HARDWARE: cria os objetos e oferece ações com nome de gente:
                     anda(ve, vd), gira(graus), anda_mm(mm), reflexao(), cores(), z(),
                     distancia('frente'), espera_botao(), garra.fecha() ...
-libs (motores.py, ...)   ← as bibliotecas do Mariola
+libs (placaMariola.py, ...)   ← as bibliotecas do Mariola
 ```
 
 Regra: **só o `robo.py` importa as libs do Mariola.** O `main.py` só chama métodos do `Robo`.
@@ -132,6 +132,19 @@ Checkpoint (Maze), cores calibradas, relógio da rodada:
 Use **git** (ou, no mínimo, uma cópia datada da pasta) a cada versão que funcionou. Na competição,
 "a versão de ontem que funcionava" vale ouro. Anote no commit o que mudou e o resultado no
 simulador.
+
+## 13.8 Padrão de código
+
+As equipes seguem um padrão único: toda função com docstring, nenhum número solto (vira constante
+em `MAIÚSCULAS`), nomes em `snake_case`, nada de `except:` sem tipo nem de código comentado. As
+regras, com exemplos, estão em [Padrão de código das equipes](padrao-de-codigo.md). O verificador
+`ferramentas/padrao_codigo/confere_padrao.py` confere a pasta do projeto:
+
+```
+python confere_padrao.py .
+```
+
+O mesmo verificador roda em cada commit da equipe, e o resultado aparece no aviso do commit.
 
 ## Exercícios
 

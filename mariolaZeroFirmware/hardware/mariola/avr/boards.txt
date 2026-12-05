@@ -1,0 +1,36 @@
+# Placa do brick Mariola (ATmega328PB a 16 MHz, bootloader Optiboot a 115200)
+#
+# Usa o núcleo, a variante e o avrdude do pacote "Arduino AVR Boards" (arduino:avr), que já vem com a
+# IDE do Arduino. É a mesma definição que o firmware sempre usou (a "nano328pb" acrescentada à mão no
+# boards.txt do arduino:avr 1.8.6), só que separada num pacote próprio.
+#
+# Instalação: copie a pasta "mariola" (a que contém esta pasta "avr") para Documentos/Arduino/hardware/
+# e reabra a IDE. A placa aparece como "Mariola (ATmega328PB)". No arduino-cli: -b mariola:avr:mariola328pb
+
+menu.cpu=Processador
+
+mariola328pb.name=Mariola (ATmega328PB)
+
+mariola328pb.upload.tool=arduino:avrdude
+mariola328pb.upload.tool.default=arduino:avrdude
+mariola328pb.upload.protocol=arduino
+# -F: o Optiboot do 328P responde a assinatura do 328P, não a do 328PB
+mariola328pb.upload.extra_params=-F
+mariola328pb.upload.maximum_size=30720
+mariola328pb.upload.maximum_data_size=2048
+mariola328pb.upload.speed=115200
+
+mariola328pb.bootloader.tool=arduino:avrdude
+mariola328pb.bootloader.tool.default=arduino:avrdude
+mariola328pb.bootloader.unlock_bits=0x3F
+mariola328pb.bootloader.lock_bits=0x0F
+mariola328pb.bootloader.low_fuses=0xFF
+mariola328pb.bootloader.high_fuses=0xDA
+mariola328pb.bootloader.extended_fuses=0xFD
+mariola328pb.bootloader.file=optiboot/optiboot_atmega328.hex
+
+mariola328pb.build.mcu=atmega328pb
+mariola328pb.build.f_cpu=16000000L
+mariola328pb.build.board=AVR_NANO
+mariola328pb.build.core=arduino:arduino
+mariola328pb.build.variant=arduino:eightanaloginputs

@@ -20,6 +20,7 @@ from . import camera_linha as CL
 from . import firmware as FW
 from . import ladrilhos as LT
 from . import resgate as RG
+from . import vl53l7 as L7
 from .ladrilhos import TAM
 
 G = 9810.0  # mm/s²
@@ -88,6 +89,10 @@ class Motor:
         self.diametro = diametro
         c = int(abs(cal_medida)) if cal_medida else int(0.8 * self.vlivre / FREQ_PID)
         self.cal = [c, -c]
+        self.cal_cheia = c            # calibração com PWM 100%: a calibração com teto mede uma fração disto
+        # PWM máximo da EEPROM da placa (firmwares de 25/11/2026), 1 a 255; 255 = sem limite. Fica no motor
+        # (que dura a sessão toda), como a EEPROM; quem muda é o firmware emulado.
+        self.pwm_maximo = 255
         # motor DC ligado direto numa ponte H (brick Paçoca): sem encoder, sem PID
         self.dc = self.tipo == 'pacoca'
         if self.dc:
@@ -141,11 +146,12 @@ class Motor:
     def alvo_vel(self):
         if self.desligado:
             return None
+        teto = self.pwm_maximo / 255.0                       # 1.0 sem limite: a conta fica a de antes
         if self.modo == 'pwm':
-            return max(-1.0, min(1.0, self.pwm / 100.0)) * self.vlivre
+            return max(-teto, min(teto, self.pwm / 100.0)) * self.vlivre
         if self.setpoint == 0:
             return 0.0
-        return max(-self.vlivre, min(self.vlivre, self.setpoint * FREQ_PID))
+        return max(-self.vlivre * teto, min(self.vlivre * teto, self.setpoint * FREQ_PID))
 
     def atualiza_controle(self, dt):
         if self.dc:
@@ -354,6 +360,7 @@ class Mundo:
         self.oled = None              # imagem da tela OLED (1 bit por pixel) ou None = apagada
         self.oled_tam = (128, 64)
         self.raios = {}
+        self.quadros_l7 = {}         # nome -> último quadro do VL53L7 (para a janela)
         self.debug = {'pose': None, 'texto': '', 'marcas': []}
         self.servos = {}
         self.angs = {}               # ângulo atual de cada gangorra (graus)
@@ -379,9 +386,10 @@ class Mundo:
         self.rng_giro = random.Random(base * 7 + 2)
         self.rng_cor = random.Random(base * 7 + 3)
         self.rng_cam_linha = random.Random(base * 7 + 4)
+        self.rng_vl53l7 = random.Random(base * 7 + 6)   # VL53L7 (multizona)
 
     def _rngs(self):
-        rs = [self.rng, self.rng_vl53, self.rng_giro, self.rng_cor, self.rng_cam_linha]
+        rs = [self.rng, self.rng_vl53, self.rng_giro, self.rng_cor, self.rng_cam_linha, self.rng_vl53l7]
         if getattr(self, 'resgate', None) is not None:
             rs += [self.resgate.rng_cam, self.resgate.rng_tcs]
         return rs
@@ -617,6 +625,7 @@ class Mundo:
         self.cor_cache = None
         self.cor_t = -1.0
         self.cor_pedido = 0.0
+        self.quadros_l7 = {}
         for m in self.motores:
             m.reset()
         self.leds = [(0, 0, 0)] * 10
@@ -1232,6 +1241,176 @@ class Mundo:
                 return i
         return None
 
+    # ---------------------------------------------------------------- VL53L7CX (multizona)
+    MAT_NOME = {LT.M_BRANCO: 'branco', LT.M_PRETO: 'preto', LT.M_VERDE: 'verde',
+                LT.M_VERMELHO: 'vermelho', LT.M_PRATA: 'prata', LT.M_MADEIRA: 'madeira'}
+
+    def vl53l7_por_canal(self, canal):
+        for i, sc in enumerate(self.cfg.get('vl53l7', [])):
+            if canal_mux(sc['mux']) == canal:
+                return i
+        return None
+
+    def vl53l7(self, idx, res):
+        """Um quadro do VL53L7CX de índice idx em 'vl53l7' (res = 4 ou 8): (distâncias, status,
+        refletância estimada em %), res*res cada, linha 0 em cima. A conta das zonas fica em
+        sim/vl53l7.py; aqui só os raios em 3D: o chão (alturas_piso: rampas, gangorras,
+        lombadas e palitos; o material dá a refletância) e os objetos (obstáculos, paredes e
+        triângulos da área, bolinhas, pilares), cada um do chão até a altura dele. Ponte por
+        cima do robô não conta (o chão é o da camada do robô). Guarda os pontos para a janela."""
+        sc = self.cfg['vl53l7'][idx]
+        pr = L7.params(self.cfg)
+        b = self.corpo
+        p0 = b.local_to_world((sc['x'], sc['y']))
+        coef = self._coef_eixo
+        if coef is None:
+            base, pa, pb = self.h_centro, 0.0, 0.0
+        else:
+            pa, pb = coef[1], coef[2]
+            base = coef[0] + pa * sc['x'] + pb * sc['y'] - self.R
+        altura = float(sc.get('altura_mm', sc.get('altura', 50)))
+        z0 = base + altura
+        ca, sa = math.cos(b.angle), math.sin(b.angle)
+        raios = L7.direcoes(res, pr['fov_graus'], pr['raios_por_lado'])
+        comp = float(pr['alcance_mm']) + 200.0
+        us, sbs = [], []
+        for (z, x, y, zz) in raios:
+            rx, ry, rz = L7.no_robo(sc, (x, y, zz))
+            rz += pa * rx + pb * ry                 # o robô inclinado leva o sensor junto
+            hl = math.hypot(rx, ry)
+            if hl < 1e-6:
+                rx, hl = 1e-6, 1e-6
+            us.append(((rx * ca - ry * sa) / hl, (rx * sa + ry * ca) / hl))
+            sbs.append(rz / hl)
+        pisos = self._l7_pisos(p0, np.array(us), np.array(sbs), z0, comp, pr)
+        acertos, pontos = [], []
+        for i, (z, x, y, zz) in enumerate(raios):
+            u, sb = Vec2d(*us[i]), sbs[i]
+            a = self._l7_objeto(p0, u, sb, z0, pisos[i][0] if pisos[i] else comp, pr) or pisos[i]
+            acertos.append(a and a[1:] if a else None)
+            if a is not None:
+                dh = a[0]
+                q = p0 + u * dh
+                pontos.append((z, q.x, q.y, z0 + sb * dh, a[2] == 'piso'))
+            else:
+                pontos.append((z, None, None, None, False))
+        dist, stat, refl, escolha = L7.agrega(res, raios, acertos, pr, self.rng_vl53l7)
+        self.quadros_l7[sc['nome']] = (self.t, res, p0, dist, stat, escolha, pontos, acertos)
+        return dist, stat, refl
+
+    def _l7_pisos(self, p0, us, sbs, z0, comp, pr):
+        """Onde cada raio encontra o chão: lista de (distância na horizontal, distância ao longo
+        do raio, 'piso', cos da incidência, refletância) ou None. Amostra o chão ao longo de cada
+        raio (de 10 em 10 mm até 40 cm, depois a cada 3%) até ele passar 400 mm abaixo do piso
+        do robô, acha a primeira passagem para baixo do chão e refina dentro dela (8 pontos e
+        interpolação)."""
+        if not hasattr(self, '_l7_s'):
+            s = list(np.arange(5.0, 400.0, 10.0))
+            while s[-1] < 6000.0:
+                s.append(s[-1] * 1.03)
+            self._l7_s = np.array(s)
+        S = self._l7_s[self._l7_s <= comp]
+        n = len(us)
+        out = [None] * n
+        # só os raios que podem chegar ao chão: descendo, ou subindo devagar (rampa à frente)
+        sel = np.nonzero(sbs < 0.6)[0]
+        if len(sel) == 0:
+            return out
+        P0 = np.array(p0, dtype=float)
+        # o chão perto do robô fica entre 400 mm abaixo e 400 mm acima do piso dele
+        baixo, alto = self.h_centro - 400.0, self.h_centro + 400.0
+        sbsel = sbs[sel]
+        cap = np.where(sbsel < -1e-6, (z0 - baixo) / np.maximum(-sbsel, 1e-6),
+                       np.where(sbsel > 1e-6, (alto - z0) / np.maximum(sbsel, 1e-6), np.inf))
+        # lombadas e palitos: só os que estão no alcance
+        rel = [r for r in self._relevos()
+               if _dist_pts_seg(P0[None, :], r[:4])[0] < comp + 50]
+        nj = np.searchsorted(S, cap, side='right')          # amostras de cada raio
+        rid = np.repeat(np.arange(len(sel)), nj)
+        ini = np.concatenate([[0], np.cumsum(nj)])
+        jj = np.arange(len(rid)) - ini[rid]                 # índice da amostra dentro do raio
+        sj = S[jj]
+        pts = P0[None, :] + us[sel][rid] * sj[:, None]
+        e = (z0 + sbs[sel][rid] * sj) - self.alturas_piso(pts, rel)   # > 0 = raio acima do chão
+        pos = np.nonzero(e <= 0)[0]                         # nan (sem chão) não entra
+        if len(pos) == 0:
+            return out
+        ks, primeiro = np.unique(rid[pos], return_index=True)   # 1ª amostra abaixo do chão
+        j1 = jj[pos[primeiro]]
+        s1 = S[j1]
+        s0 = np.where(j1 > 0, S[np.maximum(j1 - 1, 0)], 0.0)
+        # refina: 8 pontos dentro do trecho em que o raio entrou no chão
+        f = (np.arange(1, 9) / 8.0)
+        brk = ks
+        sr = s0[:, None] + (s1 - s0)[:, None] * f[None, :]
+        pr_ = P0[None, None, :] + us[sel][ks][:, None, :] * sr[:, :, None]
+        er = (z0 + sbs[sel][ks][:, None] * sr) - self.alturas_piso(pr_.reshape(-1, 2), rel).reshape(len(brk), 8)
+        hits = []
+        for m_, k in enumerate(ks):
+            ab = er[m_] <= 0
+            j = int(np.argmax(ab)) if ab.any() else 7
+            sa, ea = (s0[m_], None) if j == 0 else (sr[m_, j - 1], er[m_, j - 1])
+            sb_, eb = sr[m_, j], er[m_, j]
+            if ea is not None and np.isfinite(ea) and np.isfinite(eb) and ea > eb:
+                d = sa + (sb_ - sa) * ea / (ea - eb)
+            else:
+                d = sb_
+            hits.append((int(sel[k]), float(d)))
+        # inclinação do chão e material no ponto
+        P = np.array([[p0[0] + us[i, 0] * d, p0[1] + us[i, 1] * d] for i, d in hits])
+        dd = 3.0
+        viz = np.concatenate([P + [dd, 0], P - [dd, 0], P + [0, dd], P - [0, dd]])
+        hv = self.alturas_piso(viz, rel).reshape(4, len(hits))
+        gx = np.nan_to_num((hv[0] - hv[1]) / (2 * dd))
+        gy = np.nan_to_num((hv[2] - hv[3]) / (2 * dd))
+        mats = self.materiais(P)
+        tab = pr['refletancia_piso']
+        for k, (i, d) in enumerate(hits):
+            nome = self.MAT_NOME.get(int(mats[k]))
+            if nome is None:
+                continue
+            ux, uy, sb = us[i, 0], us[i, 1], sbs[i]
+            cosi = abs(-gx[k] * ux - gy[k] * uy + sb) / math.sqrt((1 + gx[k] ** 2 + gy[k] ** 2) * (1 + sb * sb))
+            out[i] = (float(d), float(d) * math.sqrt(1 + sb * sb), 'piso', float(cosi),
+                      float(tab.get(nome, tab.get('branco', 0.85))))
+        return out
+
+    def _l7_objeto(self, p0, u, sb, z0, ate, pr):
+        """Primeiro objeto que o raio pega antes do chão (a 'ate' mm na horizontal): (distância
+        na horizontal, ao longo do raio, forma, cos da incidência, refletância) ou None."""
+        filtro = pymunk.ShapeFilter(mask=CAT_OBST | CAT_PILAR | CAT_BOLA)
+        hits = sorted((h for h in self.space.segment_query(p0, p0 + u * ate, 0, filtro)
+                       if h.shape is not None and self._visivel(h.shape)), key=lambda h: h.alpha)
+        if not hits:
+            return None
+        alturas = {id(o['forma']): float(o['ob'].get('altura', 150)) for o in self.obstaculos}
+        pilares = {id(p['forma']): float(p['h']) for p in self.pilares}
+        k = math.sqrt(1 + sb * sb)
+        tab = pr['refletancia_objetos']
+        for h in hits:
+            dh = h.alpha * ate
+            zr = z0 + sb * dh
+            pe = self.altura_em(h.point.x, h.point.y)[0]
+            if pe is None:
+                pe = 0.0
+            s = h.shape
+            alt = getattr(s, 'altura_mm', None)
+            if alt is None:
+                alt = pilares[id(s)] if id(s) in pilares else alturas.get(id(s), 150.0)
+            if not (pe - 1 <= zr <= pe + float(alt)):
+                continue                       # passa por cima (ou por baixo) deste
+            if getattr(s, 'bola', None):
+                tipo = s.bola['tipo']
+            elif getattr(s, 'tipo_obj', None) == 'triangulo':
+                tipo = getattr(s, 'nome', 'parede')
+            elif id(s) in pilares:
+                tipo = 'pilar'
+            else:
+                tipo = getattr(s, 'tipo_obj', 'obstaculo')
+            refl = tab.get(tipo, tab.get('obstaculo', 0.6))
+            return dh, dh * k, s, abs(u.dot(h.normal)) / k, float(refl)
+        return None
+
     # ---------------------------------------------------------------- giroscópio
     def _inclinacao(self):
         pitch = math.degrees(self.pitch)
@@ -1241,6 +1420,16 @@ class Mundo:
             pitch += ap * s
             roll += ar * s
         return pitch, roll
+
+    def rumo_norte(self):
+        """Rumo da bússola do giroscópio novo (LIS3MDL): graus 0-359, sentido horário, da frente do
+        robô; 0 = para cima no mapa (giroscopio.rumo_cima_graus muda). None sem "magnetometro": true.
+        Bússola ideal: sem ferro, sem motor e sem a deriva que o filtro do firmware corrige."""
+        gc = self.cfg['giroscopio']
+        if not gc.get('magnetometro'):
+            return None
+        r = float(gc.get('rumo_cima_graus', 0.0)) + 90.0 - math.degrees(self.corpo.angle)
+        return int(round(r)) % 360
 
     def giro_reset_z(self):
         self.yaw_ref = self.corpo.angle

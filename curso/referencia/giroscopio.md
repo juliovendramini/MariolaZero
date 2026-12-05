@@ -42,6 +42,10 @@ Lança exceção se a porta não abrir. Começa no modo `GYRO`.
 | `GYRO2` | 1 | igual ao `GYRO`; **trocar entre os dois zera o Z** |
 | `GYRO_CAL` | 2 | modo de calibração (uso interno de `calibra()`) |
 | `ROS_IMU` | 3 | quaternion + velocidade angular + aceleração (firmware com suporte) |
+| `ROS_IMU_25HZ` | 4 | igual ao `ROS_IMU`, mandando menos vezes por segundo |
+| `GYRO_MAG` | 5 | como o `GYRO`, mais o rumo da **bússola** (placa com o magnetômetro LIS3MDL) |
+| `GYRO_MAG2` | 6 | igual ao `GYRO_MAG`; trocar entre os dois zera o Z |
+| `MAG_CAL` | 7 | calibração da bússola (uso interno de `calibra_magnetometro()`) |
 
 ## Métodos principais
 
@@ -73,7 +77,35 @@ confirmação (até 5 s) e volta ao modo `GYRO`. `True` se deu certo.
   não precisa calibrar em todo programa. Se calibrar, **não encoste no robô** enquanto isso.
 
 ### `set_modo(modo)`
-Escolhe o modo (0 a 3). `ValueError` para outros valores.
+Escolhe o modo (0 a 7). `ValueError` para outros valores.
+
+## Bússola (placa com magnetômetro, firmware de dezembro de 2026)
+
+A placa nova do giroscópio pode ter um magnetômetro (LIS3MDL) junto. Sem ele, tudo funciona como
+antes e o rumo vem `None`.
+
+### `le_rumo_norte()`
+Rumo **absoluto** em graus inteiros, de 0 a 359: 0 = a frente da placa apontando para o norte
+magnético, 90 = leste (cresce no sentido horário, como uma bússola). Só nos modos `GYRO_MAG` e
+`GYRO_MAG2`: chame `giro.set_modo(Giroscopio.GYRO_MAG)` antes. `None` sem magnetômetro, sem
+calibração ou em outro modo.
+
+* **Quando usar:** saber para que lado do campo o robô está mesmo depois de zerar o Z ou de
+  reiniciar o programa (o Z começa em 0 a cada programa; o rumo não).
+* **Deriva do Z:** nos modos `GYRO_MAG` e `GYRO_MAG2`, com a bússola calibrada, o firmware também usa
+  o rumo para tirar a deriva do Z, devagar (alguns segundos). Nos modos `GYRO` e `GYRO2` o Z é só do
+  giroscópio, como sempre foi, mesmo com a bússola na placa: programa antigo funciona igual e uma
+  bússola com defeito não estraga o Z.
+* **Cuidado:** ferro, motores, ímãs e a estrutura do prédio entortam o campo. No `GYRO_MAG`, perto
+  deles o Z pode ser puxado alguns graus; se isso atrapalhar, use o `GYRO` para girar e o rumo só
+  para consultar.
+* `reseta_z()` funciona igual (troca `GYRO_MAG` ↔ `GYRO_MAG2`) e não muda o rumo.
+
+### `calibra_magnetometro()`
+Calibra a bússola: **gire o robô pelo menos 2 voltas no chão** (melhor ainda inclinando para os
+lados durante as voltas). A placa termina sozinha quando o giroscópio contar as 2 voltas (no
+máximo 60 s; o LED pisca enquanto isso) e grava a calibração. `True` se deu certo. No fim fica no
+modo `GYRO_MAG`. Calibre com tudo montado no robô (motores e bateria mudam o campo).
 
 ### `atualiza()`
 Pede e lê um pacote. A thread já faz isso; você não precisa chamar.
@@ -124,3 +156,5 @@ def gira_para(alvo, tolerancia=1.5):
 
 Z em graus acumulando, positivo no horário (`giroscopio` no `robo*.json`: escala, sentido,
 deriva, ruído). X/Y mostram a inclinação em rampas, escadas, lombadas e a vibração dos detritos.
+A bússola só existe com `"magnetometro": true` no `giroscopio` do `robo*.json`: norte = para cima
+no mapa (`"rumo_cima_graus"` muda), sem distorção nenhuma, e a calibração não precisa das voltas.

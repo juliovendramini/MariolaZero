@@ -60,7 +60,7 @@ a placa não respondeu.
 ### `velocidade_motor(velocidade)`
 Velocidade com PID (-100 a 100), contínua. Mesma escala do Mariola (100 = calibração).
 
-* **Quando usar:** no laço de controle, junto com `Motores.velocidade_motores`, para as 4 rodas
+* **Quando usar:** no laço de controle, junto com `PlacaMariola.velocidade_motores`, para as 4 rodas
   andarem juntas.
 
 ### `move_motor(velocidade, angulo)`
@@ -108,6 +108,7 @@ calibração da EEPROM. Também zera o desconto da lib.
 | `calibrar()` | a placa gira o motor nos dois sentidos e mede a velocidade máxima (~14 s, **robô suspenso**). Devolve `{'giro_max_horario', 'giro_max_antihorario', 'calibrado', 'encoder_invertido', 'resultado'}` |
 | `calibracao_manual(horario, antihorario)` | grava a calibração sem medir (ex.: para igualar ao motor do Mariola). `horario` negativo quer dizer encoder invertido |
 | `obter_calibracao()` | lê a calibração, se o encoder está ativo e o estado (as mesmas três chaves do `calibrar()`) |
+| `set_pwm_maximo(v)` · `pwm_maximo()` | limita o PWM do motor desta placa, de 1 a 255 (255 = sem limite, o padrão), salvo na placa. É um corte: o motor nunca recebe mais que isso, em nenhum modo. A calibração mede com o limite: mudou o valor, rode `calibrar()` de novo. `pwm_maximo()` dá `None` com firmware anterior a 25/11/2026 |
 
 Sem calibração gravada, a placa trabalha em PWM direto (a "velocidade" vira potência).
 
@@ -138,7 +139,7 @@ O envio "cru". Os outros métodos usam este. Só use para experimentos com o pro
 | Sintoma | Causa provável |
 |---|---|
 | Tudo devolve `None` | ID errado, porta errada, baud diferente de 250000 ou placa sem energia |
-| Rodas da frente e de trás andando diferente | calibração diferente: veja `obter_calibracao()` e `Motores.obtem_calibracao_motores()` (lembre do ×4 vs ×2) |
+| Rodas da frente e de trás andando diferente | calibração diferente: veja `obter_calibracao()` e `PlacaMariola.obtem_calibracao_motores()` (lembre do ×4 vs ×2) |
 | Contagem volta para 0 sozinha | a placa ficou 10 s sem pacote e reiniciou |
 | Motor dispara na velocidade máxima com qualquer velocidade pedida, ou quando o freio travado liga | encoder contando ao contrário do motor: rode `calibrar()` (firmware de 10/11/2026 em diante corrige sozinho) |
 | `PlacaControleMotor(Portas.SERIAL1, 8)` dá erro estranho | passou o número da porta: esta classe quer a porta **aberta** |

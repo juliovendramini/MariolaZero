@@ -112,6 +112,8 @@ class Servidor:
                     return {'erro': 'este robô não tem câmera'}
                 c['s'] = rb.rng_cam.getrandbits(32)
                 return c
+            if op == 'rumo':
+                return {'v': rb.rumo_norte()}
             if op == 'giro':
                 return {'v': rb.giro()}
             if op == 'giro_reset':

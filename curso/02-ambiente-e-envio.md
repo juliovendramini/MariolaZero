@@ -32,7 +32,7 @@ programa usa** (por enquanto o robô não tem as libs instaladas no sistema):
 meuSeguidor/
 ├── main.py                 ← o programa (é ele que o menu roda)
 ├── robo.py                 ← seus módulos (opcional)
-├── motores.py              ← cópias das libs usadas (de bananaPiM4Zero/libs/)
+├── placaMariola.py              ← cópias das libs usadas (de bananaPiM4Zero/libs/)
 ├── portas.py
 ├── sensorCorReflexao.py    ← a V2! (exemplos/11-sensorCorReflexaoV2/)
 ├── giroscopio.py
@@ -308,5 +308,5 @@ Para instalar pacotes (`apt`, `pip` no sistema), libere antes: menu → **Desblo
 
 ## Exercício
 
-Mande o projeto `codigos/01_ola_mariola/` (copie as libs `motores.py` e `portas.py` para dentro
+Mande o projeto `codigos/01_ola_mariola/` (copie as libs `placaMariola.py` e `portas.py` para dentro
 dele), rode pelo menu e encontre a saída dele no log.

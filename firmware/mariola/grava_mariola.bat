@@ -8,7 +8,7 @@ echo.
 echo Copiando o firmware para o brick (%IP%)...
 ssh banana@%IP% "mkdir -p ~/firmware_mariola"
 if errorlevel 1 goto erro
-scp grava_mariola.sh placaBrickVendra.ino.eightanaloginputs_328pb.hex LEIAME.md banana@%IP%:firmware_mariola/
+scp grava_mariola.sh mariolaZeroFirmware.hex LEIAME.md banana@%IP%:firmware_mariola/
 if errorlevel 1 goto erro
 echo.
 ssh -t banana@%IP% "bash ~/firmware_mariola/grava_mariola.sh"

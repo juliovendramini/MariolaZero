@@ -4,13 +4,13 @@
 # estava com a ventoinha ligada reservaria o pino 11 para ela (e o buzzer pararia de funcionar até reiniciar o brick).
 # O comando de parar o buzzer pode ser mandado sempre: ele não reserva o timer.
 from portas import Portas
-from motores import Motores
+from placaMariola import PlacaMariola
 
 # IDs das placas de controle de motor usadas neste projeto (vazio = não usa placa de motor)
 IDS_PLACAS_MOTOR = []
 
 print("Parando os motores e encerrando...")
-motores = Motores()  # ao conectar, a lib já manda os motores parados e todos os servos desativados
+motores = PlacaMariola()  # ao conectar, a lib já manda os motores parados e todos os servos desativados
 motores.para_motores()
 for servo in range(1, 7):
     motores.desativa_servo(servo)

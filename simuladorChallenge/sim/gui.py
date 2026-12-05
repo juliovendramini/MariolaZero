@@ -3,6 +3,7 @@
 import math
 import os
 import random
+import sys
 import time
 
 import pygame
@@ -11,6 +12,8 @@ from . import arena as A
 from .painel_brick import PainelBrick
 
 PAINEL = 400
+QUADROS_POR_SEG = 30     # quadros por segundo da janela (no máximo)
+FRACAO_JANELA = 0.25     # parte do tempo que a janela pode gastar desenhando (o resto é da física)
 CONSOLE = 150
 FAIXA_ENTRADA = 40   # aviso do input() no alto do console
 
@@ -59,6 +62,9 @@ class Botao:
 
 class Interface:
     def __init__(self, sim, pasta_cenarios):
+        # A thread da física acorda e dorme a cada pedido do programa; com a janela desenhando, cada
+        # vez ela esperava até 5 ms (o padrão do Python) para pegar o GIL de volta.
+        sys.setswitchinterval(0.001)
         pygame.display.init()
         pygame.font.init()
         pygame.display.set_caption('Simulador RCB Challenge — Mariola')
@@ -734,6 +740,7 @@ class Interface:
         n = 0
         while quadros is None or n < quadros:
             n += 1
+            t_quadro = time.perf_counter()
             for ev in pygame.event.get():
                 if ev.type == pygame.QUIT:
                     self.sim.encerrar()
@@ -799,7 +806,15 @@ class Interface:
                 t = self.f22b.render('PAUSADO', True, COR_DESTAQUE)
                 self.tela.blit(t, (16, 12))
             pygame.display.flip()
-            relogio.tick(60)
+            # A janela e a física dividem o processo (e o GIL do Python): enquanto a janela desenha,
+            # a física e o servidor do programa esperam. Num PC em que o quadro custa caro (notebook,
+            # janela grande), a 60 quadros/s a partida ia a 0,1x. A janela fica com no máximo
+            # FRACAO_JANELA do tempo: quadro caro = menos quadros por segundo, a física não para.
+            gasto = time.perf_counter() - t_quadro
+            relogio.tick(QUADROS_POR_SEG)
+            folga = gasto / FRACAO_JANELA - (time.perf_counter() - t_quadro)
+            if folga > 0:
+                time.sleep(min(folga, 0.3))
         if captura:
             pygame.image.save(self.tela, captura)
 

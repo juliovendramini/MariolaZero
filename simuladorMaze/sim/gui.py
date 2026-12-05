@@ -10,6 +10,7 @@ from .painel_brick import PainelBrick
 
 from . import mapa as M
 from .fisica import pino_num
+from .vl53l7_gui import desenha_l7, painel_l7
 
 PAINEL = 400
 CONSOLE = 150
@@ -369,8 +370,9 @@ class Interface:
         niveis = m.niveis()[0] if m.tem_niveis() else {}
         for l in range(m.linhas):
             for c in range(m.colunas):
-                x0, y0 = self.T(c * T, m.altura_mm - l * T)
-                r = pygame.Rect(round(x0), round(y0), math.ceil(T * e), math.ceil(T * e))
+                bx, by, bw, bh = m.caixa(l, c)
+                x0, y0 = self.T(bx, by + bh)
+                r = pygame.Rect(round(x0), round(y0), math.ceil(bw * e), math.ceil(bh * e))
                 piso = m.piso(l, c)
                 pygame.draw.rect(sup, COR_PISO.get(piso, (200, 200, 200)), r)
                 if piso == 'prata':
@@ -410,7 +412,8 @@ class Interface:
         # início
         l, c = m.inicio
         cx, cy = self.T(*m.centro(l, c))
-        r = pygame.Rect(0, 0, T * e - 8, T * e - 8)
+        _, _, bw, bh = m.caixa(l, c)
+        r = pygame.Rect(0, 0, bw * e - 8, bh * e - 8)
         r.center = (cx, cy)
         pygame.draw.rect(sup, (40, 170, 90), r, 3)
         ang = M.ANGULO_DIR[m.inicio_dir]
@@ -427,27 +430,26 @@ class Interface:
         # coordenadas
         for c in range(m.colunas):
             t = self.f12.render(str(c), True, COR_TEXTO2)
-            x, y = self.T((c + 0.5) * T, m.altura_mm)
+            x, y = self.T((m.x_borda(c) + m.x_borda(c + 1)) / 2, m.altura_mm)
             sup.blit(t, (x - t.get_width() / 2, y - 22))
         for l in range(m.linhas):
             t = self.f12.render(str(l), True, COR_TEXTO2)
-            x, y = self.T(0, m.altura_mm - (l + 0.5) * T)
+            x, y = self.T(0, (m.y_borda(l) + m.y_borda(l + 1)) / 2)
             sup.blit(t, (x - 20, y - t.get_height() / 2))
         self.camada = sup
         self.sujo = False
 
     def _desenha_escada(self, sup, m, l, c):
-        T = M.TAM
-        x0, y0 = c * T, m.altura_mm - (l + 1) * T
+        x0, y0, W, Hl = m.caixa(l, c)
         ns = m.lad(l, c).get('direcao', 'NS') == 'NS'
-        for k in range(0, 31):
+        for k in range(0, int((Hl if ns else W) // 10) + 1):
             s = k * 10.0
             if ns:
-                h = m.perfil_escada(l, c, x0 + T / 2, y0 + s)
-                a, b = self.T(x0 + 8, y0 + s), self.T(x0 + T - 8, y0 + s + 10)
+                h = m.perfil_escada(l, c, x0 + W / 2, y0 + s)
+                a, b = self.T(x0 + 8, y0 + s), self.T(x0 + W - 8, y0 + s + 10)
             else:
-                h = m.perfil_escada(l, c, x0 + s, y0 + T / 2)
-                a, b = self.T(x0 + s, y0 + 8), self.T(x0 + s + 10, y0 + T - 8)
+                h = m.perfil_escada(l, c, x0 + s, y0 + Hl / 2)
+                a, b = self.T(x0 + s, y0 + 8), self.T(x0 + s + 10, y0 + Hl - 8)
             tom = int(215 - h * 3.5)
             r = pygame.Rect(min(a[0], b[0]), min(a[1], b[1]), abs(b[0] - a[0]) + 1, abs(b[1] - a[1]) + 1)
             pygame.draw.rect(sup, (tom, tom - 5, tom - 15), r)
@@ -455,9 +457,9 @@ class Interface:
     def _desenha_nivel(self, sup, m, l, c, r, base):
         """Rampa (faixas do claro, embaixo, ao escuro, em cima) ou escada (um degrau por faixa),
         com a seta para o lado que sobe."""
-        T = M.TAM
         sobe, graus = m.inclinacao(l, c)
-        x0, y0 = c * T, m.altura_mm - (l + 1) * T
+        x0, y0, W, Hl = m.caixa(l, c)
+        T = Hl if sobe in ('N', 'S') else W        # comprimento na direção da subida
         escada = m.terreno(l, c) == 'escada'
         n = m.degraus(l, c)[0] if escada else 12
         faixas = n + 1 if escada else n
@@ -469,10 +471,10 @@ class Interface:
             # retângulo da faixa [s0, s1] medida a partir da borda de baixo
             if sobe in ('N', 'S'):
                 a0, a1 = (y0 + s0, y0 + s1) if sobe == 'N' else (y0 + T - s1, y0 + T - s0)
-                p, q = self.T(x0 + 6, a1), self.T(x0 + T - 6, a0)
+                p, q = self.T(x0 + 6, a1), self.T(x0 + W - 6, a0)
             else:
                 a0, a1 = (x0 + s0, x0 + s1) if sobe == 'L' else (x0 + T - s1, x0 + T - s0)
-                p, q = self.T(a0, y0 + T - 6), self.T(a1, y0 + 6)
+                p, q = self.T(a0, y0 + Hl - 6), self.T(a1, y0 + 6)
             tom = int(232 - 70 * (k + 0.5) / faixas)
             cor = (tom, tom - 12, tom - 40) if escada else (tom - 20, tom - 8, tom)
             fr = pygame.Rect(min(p[0], q[0]), min(p[1], q[1]), abs(q[0] - p[0]) + 1, abs(q[1] - p[1]) + 1)
@@ -621,6 +623,7 @@ class Interface:
                 pygame.draw.line(self.tela, cor, self.T(p0.x, p0.y), self.T(p1.x, p1.y), 1)
                 if d is not None:
                     pygame.draw.circle(self.tela, cor, self.T(p1.x, p1.y), 3)
+            desenha_l7(self.tela, self.T, snap, w.cfg)
         # pose estimada pelo programa (simdebug)
         dbg = snap['debug']
         for (mx, my, cn) in dbg['marcas']:
@@ -728,6 +731,7 @@ class Interface:
             if i % 2:
                 yy += 16
         y = yy + (16 if len(d['vl53']) % 2 else 0) + 2
+        y = painel_l7(self, getattr(self, 'l7', {}), x, y, larg)
         g = d['giro']
         y = self._txt(f'Giro  X {g[0]}   Y {g[1]}   Z {g[2]}', x, y, self.f14)
         y = self._txt('Encoders  ' + '   '.join(f'{_sigla(n)} {c}' for n, c in d['enc']), x, y, self.f12)
@@ -823,8 +827,17 @@ class Interface:
     def _borda_mais_proxima(self, x, y):
         m = self.sim.mundo.mapa
         T = M.TAM
-        fc = x / T
-        fr = (m.altura_mm - y) / T
+        if m.tem_ladrilho_variavel():
+            # posição em "ladrilhos": a parte inteira é a coluna/linha e a fração, onde está nela
+            lc = m.ladrilho_em(min(max(x, 0.0), m.largura_mm - 1e-6), min(max(y, 1e-6), m.altura_mm))
+            if lc is None:
+                return None
+            x0, y0, w, h = m.caixa(*lc)
+            fc = lc[1] + (x - x0) / w
+            fr = lc[0] + (y0 + h - y) / h
+        else:
+            fc = x / T
+            fr = (m.altura_mm - y) / T
         dv = abs(fc - round(fc))
         dh = abs(fr - round(fr))
         if dv < dh:
@@ -925,13 +938,12 @@ class Interface:
 
     def _clique_vitima(self, m, lc, x, y, botao):
         l, c = lc
-        T = M.TAM
-        x0, y0 = c * T, m.altura_mm - (l + 1) * T
-        dists = {'O': x - x0, 'L': x0 + T - x, 'S': y - y0, 'N': y0 + T - y}
+        x0, y0, W, Hl = m.caixa(l, c)
+        dists = {'O': x - x0, 'L': x0 + W - x, 'S': y - y0, 'N': y0 + Hl - y}
         d = min(dists, key=dists.get)
-        if dists[d] > T * 0.35:
+        if dists[d] > min(W, Hl) * 0.35:
             return
-        pos = ((x - x0) if d in ('N', 'S') else (y - y0)) / T
+        pos = ((x - x0) / W) if d in ('N', 'S') else ((y - y0) / Hl)
         pos = round(min(max(pos, 0.15), 0.85), 2)
         existente = None
         for v in m.vitimas:
@@ -1081,9 +1093,11 @@ class Interface:
                     'pc': {p: w.para_choque(p) for p in w.sensores_pc},
                     'leds': list(w.leds),
                     'raios': dict(w.raios),
+                    'l7': dict(w.quadros_l7),
                     't': w.t,
                     'debug': {'pose': w.debug['pose'], 'marcas': list(w.debug['marcas'])},
                 }
+            self.l7 = snap['l7']
             if self.mostrar_trilha:
                 p = snap['pose'][:2]
                 if not self.trilha or math.hypot(p[0] - self.trilha[-1][0], p[1] - self.trilha[-1][1]) > 8:

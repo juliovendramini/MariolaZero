@@ -36,10 +36,10 @@ partes = [{'titulo': 'Início', 'trilho': False, 'itens': [{'caminho': 'README.m
 for nome, a, b in grupos:
     itens = [{'caminho': f, 'titulo': titulo(f), 'n': str(int(f[:2]))} for f in modulos if a <= int(f[:2]) <= b]
     partes.append({'titulo': nome, 'trilho': True, 'itens': itens})
-ref_ordem = ['README', 'portas', 'motores', 'placaControleMotor', 'placaControleServo', 'giroscopio',
+ref_ordem = ['README', 'portas', 'placaMariola','placaControleMotor', 'placaControleServo', 'giroscopio',
              'sensorCorReflexao', 'vl53', 'tcs34725', 'bno085', 'placasMux', 'botoes', 'pinosDigitais',
              'teclado-tela', 'cronometro', 'extras', 'modulos-simulador']
-curtos = {'README': 'Visão geral das bibliotecas', 'portas': 'Portas', 'motores': 'Motores',
+curtos = {'README': 'Visão geral das bibliotecas', 'portas': 'Portas', 'placaMariola': 'PlacaMariola',
           'placaControleMotor': 'PlacaControleMotor', 'placaControleServo': 'PlacaControleServo',
           'giroscopio': 'Giroscopio', 'sensorCorReflexao': 'CorReflexao (sensor de linha)', 'vl53': 'VL53L0X',
           'tcs34725': 'TCS34725', 'bno085': 'BNO085', 'placasMux': 'Placas mux (VL53 e TCS)', 'botoes': 'Botões',
@@ -50,7 +50,8 @@ assert not faltando, faltando
 partes.append({'titulo': 'Referência das bibliotecas', 'trilho': False,
                'itens': [{'caminho': f'referencia/{r}.md', 'titulo': curtos[r], 'n': ''} for r in ref_ordem]})
 partes.append({'titulo': 'Material', 'trilho': False,
-               'itens': [{'caminho': 'codigos/README.md', 'titulo': 'Programas dos tutoriais', 'n': ''}]})
+               'itens': [{'caminho': 'padrao-de-codigo.md', 'titulo': 'Padrão de código das equipes', 'n': ''},
+                         {'caminho': 'codigos/README.md', 'titulo': 'Programas dos tutoriais', 'n': ''}]})
 
 dados = json.dumps({'arquivos': arquivos, 'imagens': imagens, 'partes': partes}, ensure_ascii=False)
 dados = dados.replace('</', '<\\/')

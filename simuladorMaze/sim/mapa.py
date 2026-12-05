@@ -10,11 +10,18 @@ Convenções
 * paredes_v[l][c] -> parede na borda OESTE do ladrilho (l, c). c vai de 0 até colunas.
 """
 
+import bisect
 import json
 import math
 import random
 
-TAM = 300.0            # tamanho do ladrilho (mm)
+TAM = 300.0            # tamanho do ladrilho (mm), de eixo a eixo das paredes
+# Ladrilhos de tamanho variável (26/11/2026, pedido do Julio: nas pistas oficiais da Maze o ladrilho
+# mede de 28 a 32 cm por causa da montagem das paredes). Cada coluna tem a sua largura e cada linha a
+# sua altura (Mapa.larguras / Mapa.alturas, em mm, de eixo a eixo): as paredes continuam retas e
+# emendadas. Sem as listas (o padrão), todos têm TAM e as contas são as de antes.
+# No .json: "larguras_colunas"/"alturas_linhas" (listas) ou "variacao_ladrilho_mm" (sorteia pela
+# "semente" do mapa); no simulador.py: --ladrilho-variavel MM (sorteia pela semente da rodada).
 # espessura das paredes (mm): a mesma em todo o mapa, campo "espessura_parede" do .json, ajustada
 # no editor ("Parede −/+"). Mapa sem o campo usa 20 mm (corredor de 280 mm), o valor antigo.
 ESPESSURA_PADRAO = 20.0
@@ -90,6 +97,10 @@ class Mapa:
         self.vitimas = []     # dicts
         self.semente = 1
         self.espessura_parede = ESPESSURA_PADRAO
+        self.larguras = None  # largura (mm) de cada coluna; None = todas TAM
+        self.alturas = None   # altura (mm) de cada linha, de cima (norte) para baixo; None = todas TAM
+        self._grade_chave = None
+        self._grade = None
         self.caminho = None
         self._niveis_chave = None
         self._niveis = ({}, [])
@@ -157,20 +168,81 @@ class Mapa:
         e = self.espessura_parede + delta
         self.espessura_parede = min(max(e, ESPESSURA_MIN), ESPESSURA_MAX)
 
+    # ----------------------------------------------- grade (ladrilhos de tamanho variável)
+    def tem_ladrilho_variavel(self):
+        return self.larguras is not None or self.alturas is not None
+
+    def sorteia_ladrilhos(self, variacao_mm, semente=None):
+        """Cada coluna e cada linha com um tamanho sorteado de TAM - variacao a TAM + variacao (mm
+        inteiros). variacao 0 volta aos ladrilhos de TAM."""
+        variacao_mm = abs(float(variacao_mm or 0))
+        if variacao_mm <= 0:
+            self.larguras = self.alturas = None
+            return
+        rng = random.Random(f'ladrilhos-{self.semente if semente is None else semente}')
+        sorteia = lambda: float(round(rng.uniform(TAM - variacao_mm, TAM + variacao_mm)))  # noqa: E731
+        self.larguras = [sorteia() for _ in range(self.colunas)]
+        self.alturas = [sorteia() for _ in range(self.linhas)]
+
+    def grade(self):
+        """(xs, ys): xs[c] = x da borda oeste da coluna c (c = 0..colunas); ys[l] = distância da
+        borda norte da linha l até o topo do mapa (l = 0..linhas)."""
+        chave = (self.colunas, self.linhas, None if self.larguras is None else tuple(self.larguras),
+                 None if self.alturas is None else tuple(self.alturas))
+        if self._grade_chave != chave:
+            def acumula(tams, n):
+                tams = list(tams or [])[:n] + [TAM] * max(0, n - len(tams or []))
+                s, v = [0.0], 0.0
+                for t in tams:
+                    v += float(t)
+                    s.append(v)
+                return s
+            self._grade = (acumula(self.larguras, self.colunas), acumula(self.alturas, self.linhas))
+            self._grade_chave = chave
+        return self._grade
+
+    def caixa(self, l, c):
+        """(x0, y0, largura, altura) do ladrilho: x0, y0 = canto sudoeste."""
+        if not self.tem_ladrilho_variavel():
+            return c * TAM, self.altura_mm - (l + 1) * TAM, TAM, TAM
+        xs, ys = self.grade()
+        H = ys[-1]
+        return xs[c], H - ys[l + 1], xs[c + 1] - xs[c], ys[l + 1] - ys[l]
+
+    def x_borda(self, c):
+        """x da borda oeste da coluna c (c = colunas: a borda leste do mapa)."""
+        return c * TAM if not self.tem_ladrilho_variavel() else self.grade()[0][c]
+
+    def y_borda(self, l):
+        """y da borda norte da linha l (l = linhas: a borda sul do mapa)."""
+        if not self.tem_ladrilho_variavel():
+            return self.altura_mm - l * TAM
+        ys = self.grade()[1]
+        return ys[-1] - ys[l]
+
     @property
     def largura_mm(self):
-        return self.colunas * TAM
+        return self.colunas * TAM if not self.tem_ladrilho_variavel() else self.grade()[0][-1]
 
     @property
     def altura_mm(self):
-        return self.linhas * TAM
+        return self.linhas * TAM if not self.tem_ladrilho_variavel() else self.grade()[1][-1]
 
     def centro(self, l, c):
-        return ((c + 0.5) * TAM, (self.linhas - l - 0.5) * TAM)
+        if not self.tem_ladrilho_variavel():
+            return ((c + 0.5) * TAM, (self.linhas - l - 0.5) * TAM)
+        x0, y0, w, h = self.caixa(l, c)
+        return (x0 + w / 2, y0 + h / 2)
 
     def ladrilho_em(self, x, y):
-        c = int(math.floor(x / TAM))
-        l = int(math.floor((self.altura_mm - y) / TAM))
+        if not self.tem_ladrilho_variavel():
+            c = int(math.floor(x / TAM))
+            l = int(math.floor((self.altura_mm - y) / TAM))
+        else:
+            xs, ys = self.grade()
+            c = bisect.bisect_right(xs, x) - 1 if 0 <= x < xs[-1] else -1
+            d = ys[-1] - y
+            l = bisect.bisect_right(ys, d) - 1 if 0 <= d < ys[-1] else -1
         if self.dentro(l, c):
             return (l, c)
         return None
@@ -179,27 +251,27 @@ class Mapa:
         """Lista de segmentos (x1, y1, x2, y2) no eixo central de cada parede.
         Paredes colineares contíguas são unidas."""
         segs = []
-        H = self.altura_mm
+        X, Y = self.x_borda, self.y_borda
         for l in range(self.linhas + 1):
-            y = H - l * TAM
+            y = Y(l)
             c = 0
             while c < self.colunas:
                 if self.paredes_h[l][c]:
                     c0 = c
                     while c < self.colunas and self.paredes_h[l][c]:
                         c += 1
-                    segs.append((c0 * TAM, y, c * TAM, y))
+                    segs.append((X(c0), y, X(c), y))
                 else:
                     c += 1
         for c in range(self.colunas + 1):
-            x = c * TAM
+            x = X(c)
             l = 0
             while l < self.linhas:
                 if self.paredes_v[l][c]:
                     l0 = l
                     while l < self.linhas and self.paredes_v[l][c]:
                         l += 1
-                    segs.append((x, H - l0 * TAM, x, H - l * TAM))
+                    segs.append((x, Y(l0), x, Y(l)))
                 else:
                     l += 1
         return segs
@@ -208,24 +280,31 @@ class Mapa:
         """Ponto (x, y) da vítima na face da parede e normal apontando para dentro do ladrilho."""
         l, c, d = v['linha'], v['coluna'], v['parede']
         p = min(max(float(v.get('posicao', 0.5)), 0.1), 0.9)
-        x0, y0 = c * TAM, self.altura_mm - (l + 1) * TAM   # canto sudoeste
+        x0, y0, w, h = self.caixa(l, c)   # canto sudoeste
         mp = self.meia_parede
         if d == 'N':
-            return (x0 + p * TAM, y0 + TAM - mp), (0.0, -1.0)
+            return (x0 + p * w, y0 + h - mp), (0.0, -1.0)
         if d == 'S':
-            return (x0 + p * TAM, y0 + mp), (0.0, 1.0)
+            return (x0 + p * w, y0 + mp), (0.0, 1.0)
         if d == 'O':
-            return (x0 + mp, y0 + p * TAM), (1.0, 0.0)
-        return (x0 + TAM - mp, y0 + p * TAM), (-1.0, 0.0)
+            return (x0 + mp, y0 + p * h), (1.0, 0.0)
+        return (x0 + w - mp, y0 + p * h), (-1.0, 0.0)
+
+    def comprimento(self, l, c, sobe):
+        """Comprimento (mm) do ladrilho na direção de 'sobe' (N/S: a altura; L/O: a largura)."""
+        _, _, w, h = self.caixa(l, c)
+        return h if sobe in ('N', 'S') else w
 
     def perfil_escada(self, l, c, x, y):
         """Altura (mm) do piso dentro de um ladrilho de escada no ponto (x, y)."""
         lad = self.lad(l, c)
-        x0, y0 = c * TAM, self.altura_mm - (l + 1) * TAM
-        s = (y - y0) if lad.get('direcao', 'NS') == 'NS' else (x - x0)
-        s = min(max(s, 0.0), TAM)
-        if s > TAM / 2:
-            s = TAM - s
+        x0, y0, w, hl = self.caixa(l, c)
+        ns = lad.get('direcao', 'NS') == 'NS'
+        L = hl if ns else w
+        s = (y - y0) if ns else (x - x0)
+        s = min(max(s, 0.0), L)
+        if s > L / 2:
+            s = L - s
         # zona de perigo: degraus mais curtos (rampa mais íngreme)
         comp = 40.0 if self.zona(l, c) else 70.0
         n_degraus = 2
@@ -250,7 +329,7 @@ class Mapa:
     def desnivel(self, l, c):
         """Quanto o piso sobe de uma borda à outra do ladrilho inclinado (mm)."""
         inc = self.inclinacao(l, c)
-        return TAM * math.tan(math.radians(inc[1])) if inc else 0.0
+        return self.comprimento(l, c, inc[0]) * math.tan(math.radians(inc[1])) if inc else 0.0
 
     def degraus(self, l, c):
         """(número de degraus, altura de cada um) da escada que muda o nível."""
@@ -265,11 +344,11 @@ class Mapa:
         return (ESQUERDA_DE[inc[0]], DIREITA_DE[inc[0]]) if inc else ()
 
     def subida(self, l, c, x, y):
-        """Distância (mm) do ponto até a borda de baixo do ladrilho inclinado, de 0 a TAM."""
+        """Distância (mm) do ponto até a borda de baixo do ladrilho inclinado, de 0 ao comprimento dele."""
         sobe = self.inclinacao(l, c)[0]
-        x0, y0 = c * TAM, self.altura_mm - (l + 1) * TAM
-        s = {'N': y - y0, 'S': y0 + TAM - y, 'L': x - x0, 'O': x0 + TAM - x}[sobe]
-        return min(max(s, 0.0), TAM)
+        x0, y0, w, h = self.caixa(l, c)
+        s = {'N': y - y0, 'S': y0 + h - y, 'L': x - x0, 'O': x0 + w - x}[sobe]
+        return min(max(s, 0.0), h if sobe in ('N', 'S') else w)
 
     def gradiente(self, l, c):
         """Inclinação média do piso do ladrilho (dh/dx, dh/dy), x para leste e y para norte."""
@@ -351,7 +430,7 @@ class Mapa:
                 return h + s * math.tan(math.radians(inc[1]))
             # degraus: espelho k em (k - 1/2) x TAM/n, então a quina dos degraus fica no ângulo
             n, hd = self.degraus(*lc)
-            return h + hd * min(n, max(0, math.floor(s / (TAM / n) + 0.5)))
+            return h + hd * min(n, max(0, math.floor(s / (self.comprimento(lc[0], lc[1], inc[0]) / n) + 0.5)))
         if self.terreno(*lc) == 'escada':
             h += self.perfil_escada(lc[0], lc[1], x, y)
         return h
@@ -359,21 +438,21 @@ class Mapa:
     def linhas_lombada(self, l, c):
         """Segmentos de lombada dentro do ladrilho."""
         lad = self.lad(l, c)
-        x0, y0 = c * TAM, self.altura_mm - (l + 1) * TAM
+        x0, y0, w, h = self.caixa(l, c)
         segs = []
         for f in (0.3, 0.7):
             if lad.get('direcao', 'NS') == 'NS':   # robô anda norte-sul: lombadas horizontais
-                yy = y0 + f * TAM
-                segs.append((x0 + 10, yy, x0 + TAM - 10, yy))
+                yy = y0 + f * h
+                segs.append((x0 + 10, yy, x0 + w - 10, yy))
             else:
-                xx = x0 + f * TAM
-                segs.append((xx, y0 + 10, xx, y0 + TAM - 10))
+                xx = x0 + f * w
+                segs.append((xx, y0 + 10, xx, y0 + h - 10))
         return segs
 
     def detritos_iniciais(self, l, c):
         rng = random.Random(hash((self.semente, l, c)) & 0xFFFFFFFF)
-        x0, y0 = c * TAM, self.altura_mm - (l + 1) * TAM
-        return [[x0 + rng.uniform(40, TAM - 40), y0 + rng.uniform(40, TAM - 40)] for _ in range(6)]
+        x0, y0, w, h = self.caixa(l, c)
+        return [[x0 + rng.uniform(40, w - 40), y0 + rng.uniform(40, h - 40)] for _ in range(6)]
 
     # ------------------------------------------------------------- navegação
     def pode_passar(self, l, c, d, preto_bloqueia=True):
@@ -473,6 +552,8 @@ class Mapa:
             'inicio': {'linha': self.inicio[0], 'coluna': self.inicio[1], 'direcao': self.inicio_dir},
             'semente': self.semente,
             'espessura_parede': self.espessura_parede,
+            **({'larguras_colunas': list(self.larguras)} if self.larguras is not None else {}),
+            **({'alturas_linhas': list(self.alturas)} if self.alturas is not None else {}),
             'paredes_h': [''.join('1' if p else '0' for p in linha) for linha in self.paredes_h],
             'paredes_v': [''.join('1' if p else '0' for p in linha) for linha in self.paredes_v],
             'ladrilhos': lads,
@@ -487,6 +568,12 @@ class Mapa:
         m.inicio_dir = ini.get('direcao', 'L')
         m.semente = d.get('semente', 1)
         m.espessura_parede = float(d.get('espessura_parede', ESPESSURA_PADRAO))
+        if d.get('variacao_ladrilho_mm'):
+            m.sorteia_ladrilhos(d['variacao_ladrilho_mm'])
+        if d.get('larguras_colunas'):
+            m.larguras = [float(x) for x in d['larguras_colunas']]
+        if d.get('alturas_linhas'):
+            m.alturas = [float(x) for x in d['alturas_linhas']]
         m.paredes_h = [[ch == '1' for ch in s] for s in d['paredes_h']]
         m.paredes_v = [[ch == '1' for ch in s] for s in d['paredes_v']]
         m.ladrilhos = {}
@@ -536,5 +623,9 @@ class Mapa:
         novo.inicio_dir = self.inicio_dir
         novo.semente = self.semente
         novo.espessura_parede = self.espessura_parede
+        if self.larguras is not None:
+            novo.larguras = (list(self.larguras) + [TAM] * colunas)[:colunas]
+        if self.alturas is not None:
+            novo.alturas = (list(self.alturas) + [TAM] * linhas)[:linhas]
         novo.caminho = self.caminho
         self.__dict__.update(novo.__dict__)

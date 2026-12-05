@@ -24,11 +24,14 @@ python compila.py            # compila antigo e novo dos dois firmwares em build
 python testa_brick.py        # trancos no brick: antigo x novo
 python testa_placa.py        # reinícios e freio na placa externa: antigo x novo
 python testa_polaridade.py   # motor/encoder trocados e falhas na calibração (firmware novo)
+python testa_pwm_maximo.py   # PWM máximo na EEPROM (firmwares de 25/11/2026): o teto nos pinos em todos os modos
 python grafico.py            # builds/motores_antes_depois.png
 ```
 
-* "novo" é o que está agora nas pastas `Documents/Arduino/placaBrickVendra` e `placaControleMotor`;
-  "antigo" é um commit do git de cada uma (padrão: o estado de antes das correções de 10/11/2026;
+* "novo" é o que está agora em `mariolaZeroFirmware/` (o brick, neste repositório; a placa
+  `mariola:avr:mariola328pb` vem da pasta `hardware/` dele) e em `Documents/Arduino/placaControleMotor`;
+  "antigo" é um commit do git de cada um (o do brick sai do repositório antigo,
+  `Documents/Arduino/placaBrickVendra`, porque o `mariolaZeroFirmware/` foi copiado sem histórico) (padrão: o estado de antes das correções de 10/11/2026;
   `--antigo-brick`, `--antigo-placa` trocam). Mexeu num `.ino`? `python compila.py --so-novo` e
   rode os testes de novo.
 * `python testa_brick.py parada hold_programa_novo` roda só esses cenários.
@@ -44,7 +47,7 @@ python grafico.py            # builds/motores_antes_depois.png
 | arquivo | o que é |
 |---|---|
 | `avremu.cpp` | o emulador: núcleo AVR (AVRe+ e AVRxt), periféricos, física do motor |
-| `emu.py` | liga o Python ao emulador; `Emu` (tempo, serial, traço, EEPROM, mão no eixo, ligação trocada) e `Mariola` (manda os comandos como a `libs/motores.py`) |
+| `emu.py` | liga o Python ao emulador; `Emu` (tempo, serial, traço, EEPROM, mão no eixo, ligação trocada) e `Mariola` (manda os comandos como a `libs/placaMariola.py`) |
 | `placa.py` | `Placa`: a placa de motor externa e o protocolo de 6 bytes |
 | `compila.py` | compila os firmwares com o `arduino-cli` |
 | `testa_*.py`, `grafico.py` | os cenários |

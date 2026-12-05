@@ -1,6 +1,6 @@
 """Camada de hardware do robô da Maze usando as bibliotecas do Mariola.
 
-Este arquivo roda igual no robô real e no simulador: as libs (motores.py,
+Este arquivo roda igual no robô real e no simulador: as libs (placaMariola.py,
 placaControleMotor.py, giroscopio.py, vl53.py, sensorCorReflexao.py, pinosDigitais.py)
 são as mesmas. Só deteccaoVitimas.py e dispensadorKits.py precisam da versão
 do robô real (ver pasta robo_real/ do simulador).
@@ -13,7 +13,7 @@ from pinosDigitais import PinosDigitais
 from deteccaoVitimas import DeteccaoVitimas
 from dispensadorKits import DispensadorKits
 from giroscopio import Giroscopio
-from motores import Motores
+from placaMariola import PlacaMariola
 from placaControleMotor import PlacaControleMotor
 from portas import Portas
 from sensorCorReflexao import CorReflexao
@@ -46,8 +46,8 @@ PARA_CHOQUE_DIR = PinosDigitais.P2
 class Robo:
     def __init__(self):
         # tração 4x4: 2 motores no Mariola (traseiros) + 2 placas de motor (dianteiros)
-        self.motores = Motores(False)
-        self.motores.direcao_motor(2, Motores.INVERTIDO)
+        self.motores = PlacaMariola(False)
+        self.motores.direcao_motor(2, PlacaMariola.INVERTIDO)
         porta = Portas().abre_porta_serial(Portas.SERIAL1, 250000, timeout=0.005)
         self.m_de = PlacaControleMotor(porta, 8)
         self.m_dd = PlacaControleMotor(porta, 51)

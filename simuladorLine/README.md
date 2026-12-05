@@ -5,7 +5,7 @@ e a **área de resgate** (vítimas, triângulos, garra e caçamba), com o **mesm
 robô real.
 
 Como no simulador da Maze, o programa do aluno importa as bibliotecas reais do Mariola
-(`motores.py`, `placaControleMotor.py`, `giroscopio.py`, `vl53.py`, `sensorCorReflexao.py`,
+(`placaMariola.py`, `placaControleMotor.py`, `giroscopio.py`, `vl53.py`, `sensorCorReflexao.py`,
 `pinosDigitais.py`, ...) e elas rodam **sem nenhuma alteração**. O simulador troca só a camada de baixo
 (serial, I2C, GPIO e relógio) e emula o firmware de cada placa byte a byte.
 
@@ -456,6 +456,46 @@ cinza = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
 * Precisa do OpenCV no Python do PC (`pip install opencv-python-headless`; o pacote portátil já traz).
 * Gasta uns 12 ms de PC por quadro: com a câmera, o simulador fica mais lento (o resultado não muda).
 
+#### Gravar as fotos (para treinar uma rede de segmentação)
+
+Duas formas:
+
+1. **Pelo programa**: `cv2.imwrite` no laço, uma foto a cada ~0,3 s. Funciona igual no robô, e é
+   assim que se juntam as fotos de verdade (que depois precisam ser rotuladas):
+   ```python
+   PASTA = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'fotos')
+   os.makedirs(PASTA, exist_ok=True)
+   ...
+   if time.monotonic() - ultima_foto >= 0.3:
+       ultima_foto = time.monotonic()
+       cv2.imwrite(os.path.join(PASTA, f'q{numero:05d}.png'), img)
+       numero += 1
+   ```
+2. **Pelo simulador, com a máscara pronta**: o simulador sabe o material de cada pixel, então grava
+   a foto e a máscara de classes sem ninguém rotular. O programa não muda nada (só precisa ler a câmera):
+   ```
+   python simulador.py --robo robo_4x4_camera.json --programa exemplo_aluno/grava_passeio.py --mapa mapas/completo.json --grava-camera dados_sim
+   ```
+   O `exemplo_aluno/grava_passeio.py` é o `seguidor_camera.py` andando em zigue-zague sobre a linha
+   (`DESVIO_MM`, `PERIODO_S`), para a linha aparecer também inclinada e perto da borda da foto; com
+   `GRAVA_NO_PROGRAMA = True` ele mesmo grava as fotos em `fotos/` (forma 1, serve no robô).
+   `GravarFotos.bat [pasta] [opções]` grava as quatro pistas da competição (`pista_competicao_a`, `_b`,
+   `_c` e `pista_treino_competicao`) com o passeio, 240 s cada, sem janela, em `dados_sim` (padrão);
+   as opções a mais vão para o simulador (ex.: `--semente 2`).
+   (com ou sem `--sem-janela`; o `Simulador.bat` aceita as mesmas opções). Grava
+   `dados_sim/imagens/<mapa>_<data-hora>_NNNNN.png` (a foto BGR, como o `read()` devolveu) e
+   `dados_sim/mascaras/` com o mesmo nome: PNG de um canal com **0** fundo (branco, madeira, fora da
+   pista), **1** linha (preto), **2** verde, **3** vermelho, **4** prata e **255** ignorar (rodas e
+   tampas que tapam o chão). Os reflexos dos LEDs na fita continuam sendo linha na máscara, de
+   propósito. `--grava-intervalo S` (padrão 0,3 s simulados) e `--grava-so-foto` (sem máscara). Cada
+   vez que o programa começa é uma gravação nova (prefixo `<mapa>_<data-hora>`): separe treino e
+   validação por gravação, não por quadro. Só os quadros que o programa lê entram, na resolução que ele
+   pediu (`CAP_PROP_FRAME_WIDTH/HEIGHT`). A variável `SIM_GRAVA_CAMERA=pasta` faz o mesmo sem a opção
+   (`SIM_GRAVA_INTERVALO`, `SIM_GRAVA_MASCARA=0`). Gravar não muda a rodada.
+   A imagem do simulador é mais limpa que a de verdade: serve para começar o treino e testar tudo;
+   a rede final precisa de fotos reais rotuladas. Varie mapas, luz (difusor) e faça o robô andar
+   torto às vezes: andando sempre centrado, a rede nunca vê a linha na borda.
+
 ### TCS34725 horizontais (`tcs_i2c`)
 
 Pela lib `tcs34725.py` (I2C, mux). Leem a cor do que está na frente deles, na altura deles: a
@@ -465,6 +505,42 @@ ilumina). O de trás confirma que o robô encostou no triângulo certo antes de 
 Com `"chao": true` o TCS olha para o chão: lê a cor do material embaixo dele (tabela `cores_piso`,
 branco ~127) multiplicada por `ganho / 127` (fração do branco a ~1 cm, como os horizontais). Serve
 para quem procura a fita prata com um TCS avulso em vez do Pro1616.
+
+### VL53L7CX (sensor multizona, `vl53l7` no robô)
+
+Desde 03/12/2026, para testar o sensor antes de ele ir para o robô. É um ToF que mede 4x4 ou 8x8
+zonas num campo de visão de 60° x 60° (até 15 quadros/s na 8x8, 60 na 4x4). A lib é **a do robô**
+(`libs/vl53l7.py`, o driver da ST passado para Python, com o firmware em `vl53l7cx_firmware.py`;
+cópias em `libs_mariola/`): o sensor emulado fala o mesmo protocolo do sensor de verdade (carga do
+firmware, comandos, quadro), então o programa é o mesmo nos dois. Exemplo:
+`exemplo_aluno/mostra_vl53l7.py` (no robô, `exemplos/15-vl53l7/`). Está no
+`robo_4x4.json` e no `robo_4x4_camera.json` (I2C4, na frente, a 6 cm do chão, olhando reto; posição estimada).
+
+```python
+from vl53l7 import VL53L7CX
+sensor = VL53L7CX(Portas.I2C4, resolucao=8)    # ~8 s para ligar a 100 kHz (firmware pelo I2C)
+m = sensor.le()          # 8 linhas de 8 distâncias em mm; m[0] = de cima, m[i][0] = da esquerda
+r = sensor.refletancia() # refletância estimada (%) do mesmo quadro; None = zona sem alvo
+```
+
+* `vl53l7: [{"nome", "mux", "x", "y", "altura_mm", "angulo", "inclinacao"}]`: canal do mux só dele
+  (endereço 0x29); `inclinacao` em graus, negativo = olhando para baixo.
+* Cada zona é amostrada por raios em 3D (`vl53l7_params.raios_por_lado`, 16 = 2x2 por zona na
+  8x8). O raio pega o primeiro objeto (obstáculo, parede e triângulos da área, bolinha, pilar, cada
+  um do chão até a altura dele) ou o **chão** (rampas, gangorras, lombadas e palitos). Com o sensor
+  a 6 cm olhando reto, as três linhas de baixo veem o chão a 13-30 cm; inclinado 30° para baixo,
+  quase todas. Ponte acima do robô não conta (o chão é o da camada dele).
+* Sinal = refletância x cos(incidência) x (alcance/d)², somado por alvo na zona; vale o alvo mais
+  forte (`ordem_alvo`) com sinal suficiente. Chão visto muito de lado some. A **linha preta** quase
+  não reflete infravermelho: refletância de ~3% em cima dela, 35-60% no branco.
+* Refletâncias do piso e dos objetos (vítima viva = prata espelhada, morta = preta), alcance (3,5 m)
+  e ruído: `vl53l7_params` (padrão no `sim/vl53l7.py`). São estimativas: medir com o sensor de
+  verdade.
+* Ligar demora o tempo do I2C de verdade: `vl53l7_params.i2c_khz` (100, o i2c-1 do brick sem ajuste;
+  400 = ~2 s). Cada quadro 8x8 são 388 bytes (~35 ms a 100 kHz). Sensor montado de cabeça para
+  baixo: `"invertido": true` no robo.json e `VL53L7CX(..., invertido=True)` no programa.
+* Na janela: pontos laranja = chão medido, azuis = objetos; a matriz aparece no painel.
+* Custo: ~10 ms por quadro. `raios_por_lado: 8` corta para ~1/4.
 
 ### Outras montagens do mecanismo de resgate
 
@@ -726,7 +802,7 @@ no simulador com o motor amarelo: meçam no robô de vocês) e os giros são pel
 
 ```
   programa do aluno (main.py)
-        │  from motores import Motores, from sensorCorReflexao import CorReflexao ...
+        │  from placaMariola import PlacaMariola, from sensorCorReflexao import CorReflexao ...
         ▼
   bibliotecas REAIS do Mariola  (pasta do programa, ou libs_mariola/ como reserva)
         │  serial.Serial / smbus2.SMBus / gpiod / time

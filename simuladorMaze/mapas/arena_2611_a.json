@@ -1,0 +1,29 @@
+{
+  "_comentario": "Arena da foto 1 de 26/11/2026 (competição, robô no meio): 7 x 4, contada a olho na foto (sem calibração). A parte da direita (4 x 3) começa na 2ª fileira. Supostos: o início (onde estava o robô), a parede entre C3 e R1 na última fileira (tirada: senão o ladrilho de baixo ficava fechado) e o ladrilho de baixo da 5ª coluna fora (a foto mostra um recorte do chão ali). Vítimas não postas.",
+  "formato": "maze-sim-1",
+  "nome": "arena_2611_a",
+  "linhas": 4,
+  "colunas": 7,
+  "inicio": {"linha": 2, "coluna": 1, "direcao": "N"},
+  "semente": 1,
+  "espessura_parede": 20.0,
+  "paredes_h": [
+    "1111111",
+    "0001111",
+    "0000010",
+    "0001100",
+    "1111111"
+  ],
+  "paredes_v": [
+    "11111111",
+    "11100001",
+    "10000011",
+    "10101101"
+  ],
+  "ladrilhos": [
+    {"linha": 1, "coluna": 4, "piso": "preto"},
+    {"linha": 1, "coluna": 6, "piso": "prata"},
+    {"linha": 2, "coluna": 2, "piso": "vermelho"}
+  ],
+  "vitimas": []
+}

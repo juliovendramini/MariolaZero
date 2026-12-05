@@ -1,6 +1,9 @@
 """Compila os firmwares para o emulador, em builds/:
-  novo   = as pastas dos firmwares como estão agora (Documents/Arduino/placaBrickVendra e placaControleMotor)
-  antigo = um commit do git de cada pasta (padrão: o estado de antes das correções de 10/11/2026)
+  novo   = os firmwares como estão agora: o do brick em mariolaZeroFirmware/ (deste repositório) e o da
+           placa em Documents/Arduino/placaControleMotor
+  antigo = um commit do git de cada um (padrão: o estado de antes das correções de 10/11/2026). O
+           mariolaZeroFirmware/ não tem histórico: o antigo do brick sai do repositório git antigo dele,
+           Documents/Arduino/placaBrickVendra
 
     python compila.py                      os quatro
     python compila.py --so-novo            só os novos (depois de mexer num .ino)
@@ -16,12 +19,19 @@ import zipfile
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 BUILDS = os.path.join(AQUI, 'builds')
-ARDUINO = os.path.normpath(os.path.join(AQUI, '..', '..', '..'))       # Documents/Arduino
-# pasta do firmware, placa para o arduino-cli, commit "antigo"
+REPO = os.path.normpath(os.path.join(AQUI, '..', '..'))
+ARDUINO = os.path.normpath(os.path.join(REPO, '..'))       # Documents/Arduino
+FIRMWARE_BRICK = os.path.join(REPO, 'mariolaZeroFirmware')
+# pasta do firmware novo, repositório git do antigo, placa para o arduino-cli, commit "antigo"
+# (a placa mariola:avr:mariola328pb vem de mariolaZeroFirmware/hardware: ver USUARIO_ARDUINO)
 PLACAS = {
-    'brick': ('placaBrickVendra', 'arduino:avr:nano328pb:cpu=atmega328', '595fd9c'),
-    'placa': ('placaControleMotor', 'megaTinyCore:megaavr:atxy6:chip=1616,clock=20internal,millis=enabled', 'ab5a195'),
+    'brick': (FIRMWARE_BRICK, os.path.join(ARDUINO, 'placaBrickVendra'), 'mariola:avr:mariola328pb', '595fd9c'),
+    'placa': (os.path.join(ARDUINO, 'placaControleMotor'), os.path.join(ARDUINO, 'placaControleMotor'),
+              'megaTinyCore:megaavr:atxy6:chip=1616,clock=20internal,millis=enabled', 'ab5a195'),
 }
+# a definição da placa do brick fica em mariolaZeroFirmware/hardware/mariola: com essa pasta como
+# "sketchbook" o arduino-cli a acha sem instalar nada (a megaTinyCore vem dos pacotes instalados)
+USUARIO_ARDUINO = {'brick': FIRMWARE_BRICK, 'placa': None}
 
 
 def acha_cli():
@@ -31,16 +41,22 @@ def acha_cli():
     sys.exit('Não achei o arduino-cli (defina ARDUINO_CLI com o caminho dele).')
 
 
-def compila(cli, fonte, fqbn, nome, destino):
+def compila(cli, fonte, fqbn, destino, usuario=None):
+    """compila a pasta 'fonte' (sketch) e copia o .hex e o .elf para destino/firmware.ino.*"""
+    nome = os.path.basename(os.path.normpath(fonte))
     tmp = os.path.join(BUILDS, 'tmp_' + os.path.basename(destino))
-    r = subprocess.run([cli, 'compile', '-b', fqbn, '--build-path', tmp, fonte], capture_output=True, text=True)
+    amb = dict(os.environ)
+    if usuario:
+        amb['ARDUINO_DIRECTORIES_USER'] = usuario
+    r = subprocess.run([cli, 'compile', '-b', fqbn, '--build-path', tmp, fonte], capture_output=True, text=True,
+                       env=amb)
     hexa = os.path.join(tmp, nome + '.ino.hex')
     # no megaTinyCore o passo final de cópia falha no arduino-cli, mas o .hex sai: vale o arquivo
     if not os.path.exists(hexa) or os.path.getmtime(hexa) < inicio:
         sys.exit('Erro ao compilar %s:\n%s\n%s' % (fonte, r.stdout[-2000:], r.stderr[-2000:]))
     os.makedirs(destino, exist_ok=True)
     for ext in ('.ino.hex', '.ino.elf'):
-        shutil.copy2(os.path.join(tmp, nome + ext), destino)
+        shutil.copy2(os.path.join(tmp, nome + ext), os.path.join(destino, 'firmware' + ext))
     print('%-13s %6d bytes de .hex  (%s)' % (os.path.basename(destino), os.path.getsize(hexa), fonte))
 
 
@@ -63,15 +79,16 @@ if __name__ == '__main__':
     import time
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--so-novo', action='store_true')
-    ap.add_argument('--antigo-brick', default=PLACAS['brick'][2], metavar='COMMIT')
-    ap.add_argument('--antigo-placa', default=PLACAS['placa'][2], metavar='COMMIT')
+    ap.add_argument('--antigo-brick', default=PLACAS['brick'][3], metavar='COMMIT')
+    ap.add_argument('--antigo-placa', default=PLACAS['placa'][3], metavar='COMMIT')
     args = ap.parse_args()
     cli = acha_cli()
     os.makedirs(BUILDS, exist_ok=True)
     inicio = time.time() - 2
-    for placa, (nome, fqbn, _) in PLACAS.items():
-        repo = os.path.join(ARDUINO, nome)
-        compila(cli, repo, fqbn, nome, os.path.join(BUILDS, placa + '_novo'))
+    for placa, (novo, repo, fqbn, _) in PLACAS.items():
+        compila(cli, novo, fqbn, os.path.join(BUILDS, placa + '_novo'), USUARIO_ARDUINO[placa])
         if not args.so_novo:
             commit = args.antigo_brick if placa == 'brick' else args.antigo_placa
-            compila(cli, fonte_do_commit(repo, commit, nome), fqbn, nome, os.path.join(BUILDS, placa + '_antigo'))
+            nome = os.path.basename(repo)
+            compila(cli, fonte_do_commit(repo, commit, nome), fqbn, os.path.join(BUILDS, placa + '_antigo'),
+                    USUARIO_ARDUINO[placa])

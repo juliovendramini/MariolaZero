@@ -13,6 +13,7 @@ from pymunk import Vec2d
 
 from . import firmware as FW
 from . import mapa as M
+from . import vl53l7 as L7
 
 G = 9810.0  # mm/s²
 CAT_PAREDE = 0b001
@@ -83,6 +84,10 @@ class Motor:
         # calibração gravada na EEPROM: 80% da velocidade máxima, em pulsos por período do PID
         c = int(abs(cal_medida)) if cal_medida else int(0.8 * self.vlivre / FREQ_PID)
         self.cal = [c, -c]
+        self.cal_cheia = c            # calibração com PWM 100%: a calibração com teto mede uma fração disto
+        # PWM máximo da EEPROM da placa (firmwares de 25/11/2026), 1 a 255; 255 = sem limite. Fica no motor
+        # (que dura a sessão toda), como a EEPROM; quem muda é o firmware emulado.
+        self.pwm_maximo = 255
         self.reset()
 
     def reset(self):
@@ -108,11 +113,12 @@ class Motor:
     def alvo_vel(self):
         if self.desligado:
             return None
+        teto = self.pwm_maximo / 255.0                       # 1.0 sem limite: a conta fica a de antes
         if self.modo == 'pwm':
-            return max(-1.0, min(1.0, self.pwm / 100.0)) * self.vlivre
+            return max(-teto, min(teto, self.pwm / 100.0)) * self.vlivre
         if self.setpoint == 0:
             return 0.0
-        return max(-self.vlivre, min(self.vlivre, self.setpoint * FREQ_PID))
+        return max(-self.vlivre * teto, min(self.vlivre * teto, self.setpoint * FREQ_PID))
 
     def atualiza_controle(self, dt):
         t = self.alvo_vel()
@@ -235,6 +241,7 @@ class Mundo:
         self.kits = []             # {'x','y','t','lado'}
         self.kits_restantes = int(cfg['kits']['capacidade'])
         self.raios = {}            # nome -> (p0, p1, dist, t, ângulo, meio cone, [(ângulo, dist) dos raios])
+        self.quadros_l7 = {}       # nome -> último quadro do VL53L7 (para a janela)
         self.debug = {'pose': None, 'texto': '', 'marcas': []}
         self.servos = {}
         self.construir()
@@ -251,6 +258,7 @@ class Mundo:
         self.rng_giro = random.Random(base * 7 + 2)
         self.rng_cor = random.Random(base * 7 + 3)
         self.rng_cam = random.Random(base * 7 + 4)      # câmeras (falso positivo/negativo)
+        self.rng_vl53l7 = random.Random(base * 7 + 6)   # VL53L7 (multizona)
 
     # ---------------------------------------------------------------- construção
     def construir(self):
@@ -344,6 +352,7 @@ class Mundo:
         self.cor_t = -1.0
         self.cor_pedido = 0.0
         self.raios = {}
+        self.quadros_l7 = {}
         for m in self.motores:
             m.reset()
         self.leds = [(0, 0, 0)] * 10
@@ -685,13 +694,24 @@ class Mundo:
         piso é um plano."""
         T = M.TAM
         ts = [0.0, comp]
-        for p, du in ((p0.x, u.x), (p0.y, u.y)):
-            if abs(du) > 1e-9:
-                k0, k1 = math.floor(p / T), math.floor((p + du * comp) / T)
-                for kk in range(min(k0, k1) + 1, max(k0, k1) + 1):
-                    t = (kk * T - p) / du
-                    if 0.0 < t < comp:
-                        ts.append(t)
+        m = self.mapa
+        if not m.tem_ladrilho_variavel():
+            for p, du in ((p0.x, u.x), (p0.y, u.y)):
+                if abs(du) > 1e-9:
+                    k0, k1 = math.floor(p / T), math.floor((p + du * comp) / T)
+                    for kk in range(min(k0, k1) + 1, max(k0, k1) + 1):
+                        t = (kk * T - p) / du
+                        if 0.0 < t < comp:
+                            ts.append(t)
+        else:      # ladrilhos de tamanho variável: as bordas de cada coluna e linha
+            bx = [m.x_borda(c) for c in range(m.colunas + 1)]
+            by = [m.y_borda(l) for l in range(m.linhas + 1)]
+            for p, du, bordas in ((p0.x, u.x, bx), (p0.y, u.y, by)):
+                if abs(du) > 1e-9:
+                    for b in bordas:
+                        t = (b - p) / du
+                        if 0.0 < t < comp:
+                            ts.append(t)
         ts.sort()
         for t0, t1 in zip(ts, ts[1:]):
             if t1 - t0 < 1e-6:
@@ -718,6 +738,87 @@ class Mundo:
                 return i
         return None
 
+    # ---------------------------------------------------------------- VL53L7CX (multizona)
+    def vl53l7_por_canal(self, canal):
+        for i, sc in enumerate(self.cfg.get('vl53l7', [])):
+            if canal_mux(sc['mux']) == canal:
+                return i
+        return None
+
+    def vl53l7(self, idx, res):
+        """Um quadro do VL53L7CX de índice idx em 'vl53l7' (res = 4 ou 8): (distâncias, status,
+        refletância estimada em %), res*res cada, linha 0 em cima. A conta das zonas fica em sim/vl53l7.py; aqui só os raios
+        em 3D: paredes (do piso até ALTURA_PAREDE acima dele; o raio pode passar por cima) e o
+        piso (plano em 0 ou, com rampa/escada, o _raio_piso). Guarda os pontos para a janela."""
+        sc = self.cfg['vl53l7'][idx]
+        pr = L7.params(self.cfg)
+        b = self.corpo
+        p0 = b.local_to_world((sc['x'], sc['y']))
+        h0, pa, pb = self.plano
+        altura = float(sc.get('altura_mm', sc.get('altura', 50)))
+        z0 = h0 + pa * sc['x'] + pb * sc['y'] + altura
+        ca, sa = math.cos(b.angle), math.sin(b.angle)
+        raios = L7.direcoes(res, pr['fov_graus'], pr['raios_por_lado'])
+        comp = float(pr['alcance_mm']) + 200.0
+        acertos, pontos = [], []
+        for (z, x, y, zz) in raios:
+            rx, ry, rz = L7.no_robo(sc, (x, y, zz))
+            rz += pa * rx + pb * ry                 # o robô inclinado leva o sensor junto
+            hl = math.hypot(rx, ry)
+            if hl < 1e-6:
+                rx, hl = 1e-6, 1e-6
+            u = Vec2d((rx * ca - ry * sa) / hl, (rx * sa + ry * ca) / hl)
+            sb = rz / hl
+            a = self._l7_raio(p0, u, comp, z0, sb, pr)
+            acertos.append(a)
+            if a is not None:
+                dh = a[0] / math.sqrt(1 + sb * sb)
+                q = p0 + u * dh
+                pontos.append((z, q.x, q.y, z0 + sb * dh, a[1] == 'piso'))
+            else:
+                pontos.append((z, None, None, None, False))
+        dist, stat, refl, escolha = L7.agrega(res, raios, acertos, pr, self.rng_vl53l7)
+        self.quadros_l7[sc['nome']] = (self.t, res, p0, dist, stat, escolha, pontos, acertos)
+        return dist, stat, refl
+
+    def _l7_raio(self, p0, u, comp, z0, sb, pr):
+        """Um raio do VL53L7: (distância ao longo do raio, alvo, cos da incidência, refletância)
+        ou None. Alvo = a forma da parede ou 'piso'."""
+        if self.com_niveis:
+            piso = self._raio_piso(p0, u, comp, z0, sb)
+        else:
+            piso = (z0 / -sb, 0.0, 0.0) if sb < 0 and z0 / -sb < comp else None
+        filtro = pymunk.ShapeFilter(mask=CAT_PAREDE)
+        hits = sorted(self.space.segment_query(p0, p0 + u * comp, 0, filtro), key=lambda q: q.alpha)
+        e = self.mapa.meia_parede + 2
+        k = math.sqrt(1 + sb * sb)
+        for q in hits:
+            if q.shape is None:
+                continue
+            dh = q.alpha * comp
+            if piso is not None and dh > piso[0]:
+                break
+            zr = z0 + sb * dh
+            if self.com_niveis:
+                nx, ny = q.normal.x, q.normal.y
+                frente = self.altura(q.point.x + nx * 2, q.point.y + ny * 2)
+                atras = (q.point.x - nx * (2 * e), q.point.y - ny * (2 * e))
+                outro = self.altura(*atras) if self._lad_em(*atras) else frente
+                pe, topo = min(frente, outro) - 1, max(frente, outro) + M.ALTURA_PAREDE
+            else:
+                pe, topo = -1.0, M.ALTURA_PAREDE
+            if pe <= zr <= topo:
+                return dh * k, q.shape, abs(u.dot(q.normal)) / k, float(pr['refletancia_parede'])
+        if piso is None:
+            return None
+        d, gx, gy = piso
+        cosi = abs(-gx * u.x - gy * u.y + sb) / math.sqrt((1 + gx * gx + gy * gy) * (1 + sb * sb))
+        p = p0 + u * d
+        lc = self._lad_em(p.x, p.y)
+        nome = self.mapa.piso(*lc) if lc else 'branco'
+        refl = pr['refletancia_piso'].get(nome, pr['refletancia_piso'].get('branco', 0.85))
+        return d * k, 'piso', cosi, float(refl)
+
     def _inclinacao(self):
         b = self.corpo
 
@@ -739,6 +840,16 @@ class Mundo:
             pitch += ap * s
             roll += ar * s
         return pitch, roll
+
+    def rumo_norte(self):
+        """Rumo da bússola do giroscópio novo (LIS3MDL): graus 0-359, sentido horário, da frente do
+        robô; 0 = para cima no mapa (giroscopio.rumo_cima_graus muda). None sem "magnetometro": true.
+        Bússola ideal: sem ferro, sem motor e sem a deriva que o filtro do firmware corrige."""
+        gc = self.cfg['giroscopio']
+        if not gc.get('magnetometro'):
+            return None
+        r = float(gc.get('rumo_cima_graus', 0.0)) + 90.0 - math.degrees(self.corpo.angle)
+        return int(round(r)) % 360
 
     def giro_reset_z(self):
         self.yaw_ref = self.corpo.angle

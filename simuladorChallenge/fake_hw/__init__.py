@@ -1,7 +1,7 @@
 """Instala o hardware virtual no processo do aluno.
 
 Troca apenas a camada mais baixa (serial, smbus2, gpiod, relógio) e a descoberta de
-portas USB em portas.py. As bibliotecas do Mariola (motores.py, vl53.py, ...)
+portas USB em portas.py. As bibliotecas do Mariola (placaMariola.py, vl53.py, ...)
 rodam exatamente como estão no robô.
 """
 

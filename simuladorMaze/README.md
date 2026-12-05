@@ -4,7 +4,7 @@ Simulador 2D para desenvolver e testar **posicionamento, roteamento e descoberta
 Rescue Maze (regra 2026) com o **mesmo código** que vai para o robô real.
 
 O ponto principal: o programa do aluno importa as bibliotecas reais do Mariola
-(`motores.py`, `placaControleMotor.py`, `giroscopio.py`, `vl53.py`, `sensorCorReflexao.py`,
+(`placaMariola.py`, `placaControleMotor.py`, `giroscopio.py`, `vl53.py`, `sensorCorReflexao.py`,
 `pinosDigitais.py`, ...) e elas rodam **sem nenhuma alteração**. O simulador troca só a camada de
 baixo (porta serial, I2C, GPIO e relógio) e emula o firmware de cada placa byte a byte.
 
@@ -39,7 +39,15 @@ python simulador.py --programa CAMINHO/DO/main.py --mapa mapas/exemplo1.json --s
 
 Opções: `--robo outro_robo.json`, `--semente N` (repete a mesma rodada), `--lop botao|reiniciar`,
 `--tempo 480`, `--resultado arq.json` (sem janela: grava o placar em JSON), `--tempo-real` (modo
-antigo do relógio, veja abaixo).
+antigo do relógio, veja abaixo), `--ladrilho-variavel 20` (veja abaixo).
+
+**Ladrilhos de 28 a 32 cm.** Na pista oficial o ladrilho não mede 30 cm certinho: a montagem das
+paredes deixa uns de 28 e outros de 32 cm. Com `--ladrilho-variavel 20`, cada coluna e cada linha do
+mapa ganha uma medida sorteada entre 280 e 320 mm (de eixo a eixo das paredes), pela semente da
+rodada: a mesma semente dá as mesmas medidas, outra semente dá outras. As medidas aparecem na
+primeira linha da saída. Programa que anda um ladrilho só pelo encoder erra o centro e, depois de
+alguns ladrilhos, a posição no mapa; quem para pela parede da frente e se centraliza pelas laterais
+continua certo. O `avalia.py` aceita a mesma opção.
 
 **`input()` como pausa.** No robô, rodando pelo terminal ssh, um `input('pare')` segura o programa até
 alguém apertar Enter. No simulador funciona igual: o console mostra o texto, aparece uma faixa amarela
@@ -143,7 +151,7 @@ no Windows. No robo.json: `"tela"` (barramento e endereço) e `"teclado"` (barra
 
 ```
   programa do aluno (main.py)
-        │  from motores import Motores, from vl53 import VL53L0X ...
+        │  from placaMariola import PlacaMariola, from vl53 import VL53L0X ...
         ▼
   bibliotecas REAIS do Mariola  (pasta do programa, ou libs_mariola/ como reserva)
         │  serial.Serial / smbus2.SMBus / gpiod / time
@@ -245,6 +253,39 @@ iluminação. Para usar um pino como LED de vítima, troque para `"led_vitima": 
     menos sinal.
   O sensor de cor e as câmeras não mudam com a altura.
 
+### VL53L7CX (sensor multizona, `vl53l7` no `robo.json`)
+
+Desde 03/12/2026, para testar o sensor antes de ele ir para o robô. É um ToF que mede 4x4 ou 8x8
+zonas num campo de visão de 60° x 60° (até 15 quadros/s na 8x8, 60 na 4x4). A lib é **a do robô**
+(`libs/vl53l7.py`, o driver da ST passado para Python, com o firmware em `vl53l7cx_firmware.py`;
+cópias em `libs_mariola/`): o sensor emulado fala o mesmo protocolo do sensor de verdade (carga do
+firmware, comandos, quadro), então o programa é o mesmo nos dois. Exemplo:
+`exemplo_aluno/mostra_vl53l7.py` (no robô, `exemplos/15-vl53l7/`).
+
+```python
+from vl53l7 import VL53L7CX
+sensor = VL53L7CX(Portas.I2C7, resolucao=8)    # ~8 s para ligar a 100 kHz (firmware pelo I2C)
+m = sensor.le()          # 8 linhas de 8 distâncias em mm; m[0] = de cima, m[i][0] = da esquerda
+r = sensor.refletancia() # refletância estimada (%) do mesmo quadro; None = zona sem alvo
+```
+
+* `vl53l7: [{"nome", "mux", "x", "y", "altura_mm", "angulo", "inclinacao"}]`: canal do mux só dele
+  (endereço 0x29); `inclinacao` em graus, negativo = olhando para baixo.
+* Cada zona é amostrada por raios em 3D (`vl53l7_params.raios_por_lado`, 16 = 2x2 por zona na
+  8x8). O raio pega a primeira parede ou o **chão**: com o sensor a 6 cm, olhando reto, as duas
+  linhas de baixo veem o chão a 13-20 cm, e as de cima passam por cima das paredes (15 cm de altura)
+  que estiverem longe.
+* Sinal = refletância x cos(incidência) x (alcance/d)², somado por alvo na zona; vale o alvo mais
+  forte (`ordem_alvo`) com sinal suficiente. Chão visto muito de lado some; o **piso preto** quase
+  não reflete infravermelho e aparece com refletância de 1-2% (o branco, 25-40% visto de lado).
+* Refletâncias, alcance (3,5 m) e ruído: `vl53l7_params` (padrão no `sim/vl53l7.py`). São
+  estimativas: medir com o sensor de verdade.
+* Ligar demora o tempo do I2C de verdade: `vl53l7_params.i2c_khz` (100, o i2c-1 do brick sem ajuste;
+  400 = ~2 s). Cada quadro 8x8 são 388 bytes (~35 ms a 100 kHz). Sensor montado de cabeça para
+  baixo: `"invertido": true` no robo.json e `VL53L7CX(..., invertido=True)` no programa.
+* Na janela: pontos laranja = chão medido, azuis = parede; a matriz aparece no painel.
+* Custo: ~3 ms por quadro (13 ms em mapa com rampa/escada). `raios_por_lado: 8` corta para 1/4.
+
 ## Firmware emulado (a partir do código das placas)
 
 O comportamento das placas foi tirado de `placaBrickVendra.ino`, `placaControleMotor.ino` e
@@ -310,6 +351,9 @@ Formato `mapas/*.json` (fácil de editar na mão também):
 * `paredes_v`: uma string por fileira; posição `c` = borda oeste da coluna `c`.
 * `espessura_parede`: espessura de todas as paredes, em mm (qualquer valor de 1 a 50). O eixo da
   parede fica na borda do ladrilho, então o corredor tem 300 − espessura. Mapa sem o campo: 20 mm.
+* `larguras_colunas` / `alturas_linhas` (opcionais): a medida de cada coluna (de oeste para leste) e de
+  cada linha (de norte para sul), em mm, de eixo a eixo das paredes. Ou `variacao_ladrilho_mm` (ex.:
+  20), que sorteia as medidas pela `semente` do mapa. Sem nenhum dos três, todos os ladrilhos têm 300.
 * `ladrilhos`: `piso` (`preto`, `prata`, `azul`, `vermelho`), `terreno` (`lombada`, `escada`,
   `detritos`) com `direcao` (`NS`/`LO`), `zona: true`.
 * Rampa/escada que mudam o nível: `"terreno": "rampa"` ou `"escada"` com `"sobe"` (`N`, `S`, `L`,

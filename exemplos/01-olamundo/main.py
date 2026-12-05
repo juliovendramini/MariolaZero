@@ -3,8 +3,8 @@
 
 #Declaração das bibliotecas que serão usadas
 from time import sleep
-from motores import Motores
-motores = Motores(True) #O parametro True significa que a atualização dos motores será instantânea, ou seja, o programador não precisa se preocupar em mudar
+from placaMariola import PlacaMariola
+motores = PlacaMariola(True) #O parametro True significa que a atualização dos motores será instantânea, ou seja, o programador não precisa se preocupar em mudar
                         #no controlador, as velocidades e parametros após chamar os métodos da classe. Isso pode ser alterado para uma performance mais controlada
                         #mas geralmente a atualização automática é preferida
                         

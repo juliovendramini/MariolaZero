@@ -18,6 +18,7 @@ from . import mapa as M
 from .app import eh_pacoca
 from .fisica import pino_num
 from .ladrilhos import TAM
+from .vl53l7_gui import desenha_l7, painel_l7
 
 PAINEL = 430
 CONSOLE = 140
@@ -741,6 +742,8 @@ class Interface:
                     continue
                 pygame.draw.line(tela, cor, self.T(p0.x, p0.y), self.T(p1.x, p1.y), 1)
                 pygame.draw.circle(tela, cor, self.T(p1.x, p1.y), 3)
+            desenha_l7(tela, self.T, snap, w.cfg)
+        self.l7 = snap.get('l7', {})
         dbg = snap['debug']
         for (mx, my, cn) in dbg['marcas']:
             pygame.draw.circle(tela, CORES_DEBUG.get(cn, (250, 210, 40)), self.T(mx, my), 4)
@@ -982,6 +985,7 @@ class Interface:
             if i % 2:
                 yy += 15
         y = yy + (15 if len(d['vl53']) % 2 else 0)
+        y = painel_l7(self, getattr(self, 'l7', {}), x, y, larg)
         if d['pc']:
             y = self._txt('Para-choque: ' + ', '.join(d['pc']), x, y, self.f12)
         if d.get('tcs'):
@@ -1596,6 +1600,7 @@ class Interface:
                 'pc': {p: w.para_choque(p) for p in w.sensores_pc},
                 'led': w.led,
                 'raios': dict(w.raios),
+                'l7': dict(w.quadros_l7),
                 't': w.t,
                 'leitura': w.ultima_leitura or w.leitura_sensor(ruido=False),
                 'fora': w.fora_da_pista,

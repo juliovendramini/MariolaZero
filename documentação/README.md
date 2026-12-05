@@ -70,4 +70,5 @@ Este diretório contém a documentação completa de todas as classes disponíve
 
 ## 📄 Licença
 
-MIT License - Veja cada arquivo individual para detalhes específicos.
+MIT ([`LICENSE`](LICENSE)), como as bibliotecas (`libs/LICENSE`). As licenças de cada parte do
+repositório estão na seção "Licenças" do [README principal](../README.md#licenças).

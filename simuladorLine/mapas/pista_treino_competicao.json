@@ -1,0 +1,216 @@
+{
+ "formato": "simuladorLine/1",
+ "regra": "RoboCupJunior Rescue Line 2026",
+ "nome": "pista_treino_competicao",
+ "_comentario": "Mesa de treino da competição (foto do Julio de 25/11/2026). Tabuleiro de 7 x 3 ladrilhos oficiais (calibrado pelas emendas, erro < 10 mm) e a área de resgate à direita, mais alta e cortada na foto. Ladrilhos: os oficiais que casaram (o reconhecimento automático deu nota < 4 mm na maioria); os verdes decididos olhando a foto. Suposto: largada no T da esquerda embaixo (tile-55), indo para o norte; a subida com a lombada (cano branco) em (2,2)-(4,2) com 10° (chute: sobe, plano, desce); o bloco de madeira em cima da linha em (5,0) virou obstáculo de 9 x 9 x 18 cm (medir); o C (tile-28) e o semicírculo (tile-81-1) oficiais têm 2 verdes e na foto só aparece 1; o canto escondido pelo bloco (5,0) e o V de (5,1) ficaram nos oficiais mais parecidos (tile-80 e tile-4); a área está no chão (na pista ela é mais alta, com rampa), 4 x 3, entrada pelo oeste na fileira de cima (onde a linha chega), triângulo verde no NE e vermelho no SO, saída no leste com a chegada depois (a foto não mostra nada disso). Medir no campo: altura da subida da lombada, tamanho do bloco, a área inteira (entrada, saída, triângulos, rampa).",
+ "largura": 12,
+ "altura": 3,
+ "inicio": [
+  0,
+  2,
+  0
+ ],
+ "inicio_dir": "N",
+ "tempo": 480.0,
+ "ladrilhos": [
+  {
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-24",
+   "rot": 270
+  },
+  {
+   "x": 1,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-28",
+   "rot": 180
+  },
+  {
+   "x": 2,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-3",
+   "rot": 0
+  },
+  {
+   "x": 3,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-12",
+   "rot": 270
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 0,
+   "tipo": "025",
+   "rot": 180
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-80",
+   "rot": 90,
+   "obstaculos": [
+    {
+     "larg": 90,
+     "comp": 90,
+     "altura": 180,
+     "ang": 0,
+     "fixo": false,
+     "massa_kg": 1.0,
+     "u": 165,
+     "v": 150
+    }
+   ]
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-12",
+   "rot": 270
+  },
+  {
+   "x": 0,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-59",
+   "rot": 90
+  },
+  {
+   "x": 1,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-30",
+   "rot": 90
+  },
+  {
+   "x": 2,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-15",
+   "rot": 0
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-81-1",
+   "rot": 270
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-49",
+   "rot": 0
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-4",
+   "rot": 180
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-21",
+   "rot": 90
+  },
+  {
+   "x": 0,
+   "y": 2,
+   "z": 0,
+   "tipo": "tile-55",
+   "rot": 180
+  },
+  {
+   "x": 1,
+   "y": 2,
+   "z": 0,
+   "tipo": "tile-58",
+   "rot": 270
+  },
+  {
+   "x": 2,
+   "y": 2,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 0,
+   "rampa": {
+    "sobe": "L",
+    "graus": 10
+   },
+   "lombadas": [
+    {
+     "u": 139,
+     "v": 150,
+     "ang": 90,
+     "comp": 205
+    }
+   ]
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 0,
+   "rampa": {
+    "sobe": "O",
+    "graus": 10
+   }
+  },
+  {
+   "x": 5,
+   "y": 2,
+   "z": 0,
+   "tipo": "tile-30",
+   "rot": 0
+  },
+  {
+   "x": 6,
+   "y": 2,
+   "z": 0,
+   "tipo": "tile-16_2",
+   "rot": 270
+  },
+  {
+   "x": 11,
+   "y": 2,
+   "z": 0,
+   "tipo": "chegada",
+   "rot": 0
+  },
+  {
+   "x": 3,
+   "y": 2,
+   "z": 1,
+   "tipo": "tile-0",
+   "rot": 0
+  }
+ ],
+ "zona_resgate": {
+  "x": 7,
+  "y": 0,
+  "larg": 4,
+  "alt": 3,
+  "entrada": {
+   "lado": "O",
+   "i": 0
+  },
+  "saida": {
+   "lado": "L",
+   "i": 2
+  },
+  "verde": "NE",
+  "vermelho": "SO",
+  "detritos": 0
+ }
+}

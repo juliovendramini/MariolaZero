@@ -4,12 +4,12 @@
 import random
 from time import sleep
 from portas import Portas
-from motores import Motores
+from placaMariola import PlacaMariola
 
-motores = Motores(True)
-motores.direcao_motor(1, Motores.INVERTIDO)
-motores.direcao_motor(3, Motores.INVERTIDO)
-motores.set_modo_freio(Motores.HOLD)
+motores = PlacaMariola(True)
+motores.direcao_motor(1, PlacaMariola.INVERTIDO)
+motores.direcao_motor(3, PlacaMariola.INVERTIDO)
+motores.set_modo_freio(PlacaMariola.HOLD)
 r=g=b=0;
 index = 0;
 

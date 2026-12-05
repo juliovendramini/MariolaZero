@@ -5,11 +5,11 @@
 import time
 
 from giroscopio import Giroscopio
-from motores import Motores
+from placaMariola import PlacaMariola
 from portas import Portas
 
-motores = Motores(False)
-motores.direcao_motor(2, Motores.INVERTIDO)
+motores = PlacaMariola(False)
+motores.direcao_motor(2, PlacaMariola.INVERTIDO)
 giro = Giroscopio(Portas.SERIAL5)
 
 HORARIO_POSITIVO = True     # no Mariola o Z cresce girando no sentido horário

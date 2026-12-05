@@ -172,6 +172,10 @@ class Motor:
         # calibração gravada na EEPROM: 80% da velocidade máxima, em pulsos por período do PID
         c = int(abs(cal_medida)) if cal_medida else int(0.8 * self.vlivre / FREQ_PID)
         self.cal = [c, -c]
+        self.cal_cheia = c            # calibração com PWM 100%: a calibração com teto mede uma fração disto
+        # PWM máximo da EEPROM da placa (firmwares de 25/11/2026), 1 a 255; 255 = sem limite. Fica no motor
+        # (que dura a sessão toda), como a EEPROM; quem muda é o firmware emulado.
+        self.pwm_maximo = 255
         self.reset()
 
     def reset(self):
@@ -197,11 +201,12 @@ class Motor:
     def alvo_vel(self):
         if self.desligado:
             return None
+        teto = self.pwm_maximo / 255.0                       # 1.0 sem limite: a conta fica a de antes
         if self.modo == 'pwm':
-            return max(-1.0, min(1.0, self.pwm / 100.0)) * self.vlivre
+            return max(-teto, min(teto, self.pwm / 100.0)) * self.vlivre
         if self.setpoint == 0:
             return 0.0
-        return max(-self.vlivre, min(self.vlivre, self.setpoint * FREQ_PID))
+        return max(-self.vlivre * teto, min(self.vlivre * teto, self.setpoint * FREQ_PID))
 
     def atualiza_controle(self, dt):
         t = self.alvo_vel()
@@ -679,6 +684,16 @@ class Robo:
             if canal_mux(sc['mux']) == canal:
                 return i
         return None
+
+    def rumo_norte(self):
+        """Rumo da bússola do giroscópio novo (LIS3MDL): graus 0-359, sentido horário, da frente do
+        robô; 0 = para cima no mapa (giroscopio.rumo_cima_graus muda). None sem "magnetometro": true.
+        Bússola ideal: sem ferro, sem motor e sem a deriva que o filtro do firmware corrige."""
+        gc = self.cfg['giroscopio']
+        if not gc.get('magnetometro'):
+            return None
+        r = float(gc.get('rumo_cima_graus', 0.0)) + 90.0 - math.degrees(self.corpo.angle)
+        return int(round(r)) % 360
 
     def giro_reset_z(self):
         self.yaw_ref = self.corpo.angle

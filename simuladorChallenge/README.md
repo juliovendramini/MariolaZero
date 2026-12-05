@@ -4,7 +4,7 @@ Simulador 2D da categoria **RoboCup Brasil Challenge** (CBR 2026, regra V1.0: co
 recicláveis) para desenvolver o programa do robô com o **mesmo código** que vai para o robô real.
 
 Como nos simuladores da Line e da Maze, o programa do aluno importa as bibliotecas reais do Mariola
-(`motores.py`, `placaControleMotor.py`, `giroscopio.py`, `vl53.py`, `sensorCorReflexao.py`,
+(`placaMariola.py`, `placaControleMotor.py`, `giroscopio.py`, `vl53.py`, `sensorCorReflexao.py`,
 `tcs34725.py`, `pinosDigitais.py`, ...) e elas rodam **sem nenhuma alteração**. O simulador troca só a
 camada de baixo (porta serial, I2C, GPIO e relógio) e emula o firmware de cada placa byte a byte.
 
@@ -245,7 +245,7 @@ existir.
 ### A garra simples (`garra` no `robo_garra.json`)
 
 Dois dedos na frente do robô (65 mm de comprimento), num braço que sobe e desce. Dois servos do
-Mariola (lib `motores.py`: `move_servo(n, ângulo)` e `atualiza_servos()`):
+Mariola (lib `placaMariola.py`: `move_servo(n, ângulo)` e `atualiza_servos()`):
 
 | servo | 0° | 90° |
 |---|---|---|

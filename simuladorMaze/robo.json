@@ -65,6 +65,11 @@
     "offset_mm": 0
   },
 
+  "_vl53l7": "VL53L7CX (multizona, 4x4 ou 8x8 zonas em 60° x 60°; lib vl53l7.py do simulador) no mux I2C, num canal só dele (usa o endereço 0x29, como o VL53L0X antes de trocar de endereço). altura_mm = do chão até o sensor; angulo = para onde aponta no robô (graus, + = esquerda); inclinacao = graus para cima (negativo = olhando para baixo). Sensor baixo ou inclinado para baixo vê o chão nas linhas de baixo. Posição estimada: ainda não está no robô. vl53l7_params (opcional) troca o padrão do sim/vl53l7.py (alcance, refletâncias do piso, raios_por_lado, ruído...).",
+  "vl53l7": [
+    {"nome": "frente_l7", "mux": "I2C7", "x": 95, "y": 0, "altura_mm": 60, "angulo": 0, "inclinacao": 0}
+  ],
+
   "para_choque": {
     "_comentario": "botões de contato na frente; pino = P1..P8 (PinosDigitais). Apertado = nível BAIXO, como na lib PinosDigitais.",
     "esquerdo": {"pino": "P1", "y_min": 5, "y_max": 80},

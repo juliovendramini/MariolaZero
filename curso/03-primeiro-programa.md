@@ -10,10 +10,10 @@ Código: [`codigos/01_ola_mariola/main.py`](codigos/01_ola_mariola/main.py)
 ```python
 import time
 
-from motores import Motores
+from placaMariola import PlacaMariola
 
-motores = Motores(True)                       # True = cada comando já vai para a placa
-motores.direcao_motor(2, Motores.INVERTIDO)   # o motor 2 está espelhado no robô
+motores = PlacaMariola(True)                  # True = cada comando já vai para a placa
+motores.direcao_motor(2, PlacaMariola.INVERTIDO)  # o motor 2 está espelhado no robô
 
 try:
     motores.set_led_rgb_all(0, 80, 0)         # tudo verde: o programa começou
@@ -42,6 +42,10 @@ finally:
     print('Motores parados.')
 ```
 
+A `PlacaMariola` conversa com a placa que fica dentro do brick: motores, servos, LEDs, ventoinha e
+buzzer passam todos por ela ([referência](referencia/placaMariola.md)). Em programa antigo ela
+aparece com o nome antigo, `Motores` (`from motores import Motores`), que continua funcionando.
+
 ## 3.2 Rodando no simulador
 
 Na pasta `simuladorLine`:
@@ -67,7 +71,7 @@ Saída esperada (os números mudam um pouco):
 
 ## 3.3 Rodando no robô
 
-Copie `motores.py` e `portas.py` de `libs/` para a pasta, mande com o `envia` e rode pelo menu ou
+Copie `placaMariola.py` e `portas.py` de `libs/` para a pasta, mande com o `envia` e rode pelo menu ou
 por `ssh` (módulo 2). Com o robô **suspenso** na primeira vez (rodas no ar): se um lado girar para
 trás, o motor invertido no seu robô é o outro.
 
@@ -76,13 +80,13 @@ trás, o motor invertido no seu robô é o outro.
 ```python
 # 1. imports
 import time
-from motores import Motores
+from placaMariola import PlacaMariola
 
 # 2. constantes (o que você vai ajustar): velocidades, ganhos, limiares
 VEL = 40
 
 # 3. criar os objetos do hardware — UMA vez
-motores = Motores(True)
+motores = PlacaMariola(True)
 
 # 4. funções (pequenas, com nome que diz o que fazem)
 def anda(ve, vd):
@@ -137,7 +141,7 @@ linha diz o erro, as de cima dizem onde.
 Traceback (most recent call last):
   File "main.py", line 12, in <module>
     motores.velocidade_motores(40)
-TypeError: Motores.velocidade_motores() missing 1 required positional argument: 'velocidade2'
+TypeError: PlacaMariola.velocidade_motores() missing 1 required positional argument: 'velocidade2'
 ```
 No robô (rodando pelo menu), o traceback vai para `~/logs/NNNNNN_erro.log`.
 
@@ -201,7 +205,7 @@ barramento I2C, a mesma porta serial) ao mesmo tempo: as conversas se misturam. 
 ## Exercícios
 
 1. Faça o robô andar 1 s para frente, 1 s para trás e piscar os LEDs em vermelho no fim.
-2. Troque `Motores(True)` por `Motores(False)`. O que para de funcionar? O que você precisa
+2. Troque `PlacaMariola(True)` por `PlacaMariola(False)`. O que para de funcionar? O que você precisa
    acrescentar? (Dica: `atualiza_motores()`.)
 3. Coloque um `time.sleep(8)` com os motores ligados, no simulador. O que acontece aos 5 s? Por quê?
 4. Provoque um erro de propósito no meio do programa (ex.: `1/0`) e confira que o `finally` parou o

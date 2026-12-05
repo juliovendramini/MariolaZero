@@ -14,7 +14,7 @@ import time
 
 from pinosDigitais import PinosDigitais
 from giroscopio import Giroscopio
-from motores import Motores
+from placaMariola import PlacaMariola
 from placaControleMotor import PlacaControleMotor
 from portas import Portas
 from sensorCorReflexao import CorReflexao
@@ -62,8 +62,8 @@ PARA_CHOQUE_DIR = PinosDigitais.P2
 
 class Robo:
     def __init__(self):
-        self.motores = Motores(False)
-        self.motores.direcao_motor(2, Motores.INVERTIDO)
+        self.motores = PlacaMariola(False)
+        self.motores.direcao_motor(2, PlacaMariola.INVERTIDO)
         self.placas = []
         tracao = TRACAO
         if tracao in ('auto', '4x4'):

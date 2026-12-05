@@ -5,14 +5,14 @@ Funciona, mas balança muito e é lento. Compare com o seguidor_p.py.
 """
 import time
 
-from motores import Motores
+from placaMariola import PlacaMariola
 from portas import Portas
 from sensorCorReflexao import CorReflexao
 
 PRETO = 50                     # abaixo disso o canal vê preto
 
-motores = Motores(False)
-motores.direcao_motor(2, Motores.INVERTIDO)
+motores = PlacaMariola(False)
+motores.direcao_motor(2, PlacaMariola.INVERTIDO)
 sensor = CorReflexao(Portas.SERIAL6)
 while not sensor.conectado:
     time.sleep(0.01)

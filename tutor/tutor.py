@@ -45,7 +45,7 @@ except Exception:
 
 # a referência das libs que os desafios da Line usam (curso/referencia): vai inteira nas instruções,
 # que ficam em cache (cada resposta seguinte paga ~10% por essa parte)
-LIBS_REFERENCIA = ['motores.md', 'sensorCorReflexao.md', 'giroscopio.md', 'vl53.md']
+LIBS_REFERENCIA = ['placaMariola.md', 'sensorCorReflexao.md', 'giroscopio.md', 'vl53.md']
 PERGUNTA_PADRAO = 'Rodei. O que aconteceu?'
 MAX_IDAS = 6                 # idas ao modelo por fala do aluno (cada uma pode pedir uma ferramenta)
 

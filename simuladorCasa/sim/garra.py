@@ -13,7 +13,7 @@ dela, e nos objetos só quando estão na altura deles.
 Fechando, o objeto que estiver entre os dedos fica preso quando a abertura chega na largura dele (o
 servo trava ali): ele sai da física 2D e acompanha a cabeça. Abrindo, cai onde estiver (Mundo.solta).
 
-Servos do Mariola (SERVO1..4, lib motores.py: move_servo + atualiza_servos). Cada um anda até o alvo
+Servos do Mariola (SERVO1..4, lib placaMariola.py: move_servo + atualiza_servos). Cada um anda até o alvo
 com a velocidade do servo. Servo solto (ângulo > 180 ou o timeout de 5 s do firmware) fica onde
 está: o braço tem um elástico que segura o peso.
 """

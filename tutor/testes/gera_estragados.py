@@ -48,7 +48,7 @@ CASOS = [
      ['sensor_parado'], 'lê o sensor uma vez só, antes do laço'),
     ('10_erro_digitacao', 'L01', [(CORRECAO, 'anda(VEL - correcao, VEL + corecao)')], ['erro_programa'],
      'erro de digitação (corecao): NameError'),
-    ('11_sem_inverter_motor', 'L01', [('motores.direcao_motor(2, Motores.INVERTIDO)\n', '')], ['gira_no_lugar'],
+    ('11_sem_inverter_motor', 'L01', [('motores.direcao_motor(2, PlacaMariola.INVERTIDO)\n', '')], ['gira_no_lugar'],
      'esqueceu de inverter o motor 2: o robô gira no lugar'),
     ('12_lento', 'L01', [('VEL = 35', 'VEL = 4')], ['lento'],
      'velocidade baixa demais: não chega a tempo'),

@@ -8,6 +8,14 @@ abrem com o VideoCapture verdadeiro.
 Tempo: a câmera solta um quadro a cada 1/fps (relógio do simulador). read() devolve o quadro mais
 novo; se ele já foi lido, espera o próximo (como no robô, o laço fica preso no fps da câmera).
 O tempo que o PC leva processando a imagem não conta (no Banana Pi conta: veja o README).
+
+Gravação (para treinar rede de segmentação): com SIM_GRAVA_CAMERA = pasta (o simulador põe essa
+variável com a opção --grava-camera), cada quadro lido pelo programa, no máximo um a cada
+SIM_GRAVA_INTERVALO s simulados (padrão 0,3), vai para pasta/imagens/<prefixo>_<n>.png e, se
+SIM_GRAVA_MASCARA não for '0', a máscara de classes para pasta/mascaras/ com o mesmo nome:
+0 fundo (branco, madeira, fora da pista), 1 linha (preto), 2 verde, 3 vermelho, 4 prata e
+255 = ignorar (rodas e tampas que tapam o chão). O prefixo (SIM_GRAVA_PREFIXO) é o mapa + a hora
+em que o programa começou: uma gravação por prefixo, para separar treino e validação por gravação.
 """
 
 import math
@@ -23,8 +31,58 @@ from sim import camera_linha as CL
 CAP_PROP_POS_MSEC, CAP_PROP_FRAME_WIDTH, CAP_PROP_FRAME_HEIGHT, CAP_PROP_FPS = 0, 3, 4, 5
 CAP_PROP_BUFFERSIZE = 38
 
+# material do chão (sim/ladrilhos.py: branco, preto, verde, vermelho, prata, madeira, fora) -> classe
+CLASSE_DO_MATERIAL = np.array([0, 1, 2, 3, 4, 0, 0], np.uint8)
+CLASSE_IGNORAR = 255
+
 _geometrias = {}
 _avisados = set()
+
+
+class _Gravador:
+    """Grava as fotos da câmera de linha (e as máscaras) quando SIM_GRAVA_CAMERA existe."""
+
+    def __init__(self):
+        self.pasta = os.environ.get('SIM_GRAVA_CAMERA') or None
+        self.intervalo = float(os.environ.get('SIM_GRAVA_INTERVALO') or 0.3)
+        self.com_mascara = os.environ.get('SIM_GRAVA_MASCARA', '1') != '0'
+        self.prefixo = os.environ.get('SIM_GRAVA_PREFIXO') or 'camera'
+        self.t_ultima = -math.inf
+        self.n = 0
+        self.pronto = False
+
+    def _prepara(self):
+        self.pasta_img = os.path.join(self.pasta, 'imagens')
+        self.pasta_msk = os.path.join(self.pasta, 'mascaras')
+        os.makedirs(self.pasta_img, exist_ok=True)
+        if self.com_mascara:
+            os.makedirs(self.pasta_msk, exist_ok=True)
+        self.pronto = True
+        _avisa(f'gravando a câmera de linha em {self.pasta} (1 quadro a cada {self.intervalo:g} s, '
+               f'{"foto e máscara" if self.com_mascara else "só a foto"}, nomes {self.prefixo}_NNNNN.png)')
+
+    def talvez(self, t, img, mats, geo):
+        if self.pasta is None or t - self.t_ultima < self.intervalo - 1e-9:
+            return
+        import cv2
+        if not self.pronto:
+            self._prepara()
+        self.t_ultima = t
+        nome = f'{self.prefixo}_{self.n:05d}.png'
+        while os.path.exists(os.path.join(self.pasta_img, nome)):
+            self.n += 1
+            nome = f'{self.prefixo}_{self.n:05d}.png'
+        self.n += 1
+        # a máscara antes da foto: se o programa for interrompido no meio (fim da rodada, LoP), não sobra
+        # foto sem máscara (quem junta os pares parte das fotos)
+        if self.com_mascara:
+            msk = CLASSE_DO_MATERIAL[np.minimum(mats, len(CLASSE_DO_MATERIAL) - 1)].reshape(geo.h, geo.w)
+            msk[geo.tapado] = CLASSE_IGNORAR
+            cv2.imwrite(os.path.join(self.pasta_msk, nome), msk)
+        cv2.imwrite(os.path.join(self.pasta_img, nome), img)
+
+
+_gravador = _Gravador()
 
 
 def _geometria(w, h):
@@ -103,6 +161,7 @@ class VideoCapture:
         geo = _geometria(self._w, self._h)
         mats = CL.decodifica(r['m'], self._w * self._h)
         self._quadro = CL.compoe(geo, mats, np.random.default_rng(r['s']))
+        _gravador.talvez(t, self._quadro, mats, geo)
         return True
 
     def retrieve(self, image=None, flag=0):

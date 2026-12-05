@@ -4,10 +4,10 @@
 """
 import time
 
-from motores import Motores
+from placaMariola import PlacaMariola
 
-motores = Motores(True)
-motores.direcao_motor(2, Motores.INVERTIDO)
+motores = PlacaMariola(True)
+motores.direcao_motor(2, PlacaMariola.INVERTIDO)
 
 try:
     motores.reseta_angulo_motor(1)
@@ -18,8 +18,8 @@ try:
     time.sleep(0.1)
     while True:
         motores.estado()
-        if (motores.estado_motor(1) == Motores.PARADO and
-                motores.estado_motor(2) == Motores.PARADO):
+        if (motores.estado_motor(1) == PlacaMariola.PARADO and
+                motores.estado_motor(2) == PlacaMariola.PARADO):
             break
         time.sleep(0.02)
     print('chegou:', motores.angulo_motor(1), motores.angulo_motor(2))

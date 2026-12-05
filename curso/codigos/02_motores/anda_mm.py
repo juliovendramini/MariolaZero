@@ -6,14 +6,14 @@ Robô de esteira (só os 2 motores do Mariola):
 import math
 import time
 
-from motores import Motores
+from placaMariola import PlacaMariola
 
 DIAMETRO = 40.0                      # mm: roda (ou polia da esteira). MEÇA no seu robô!
 CONTAGENS_POR_VOLTA = 17 * 34 * 2    # pulsos do encoder x redução x 2 (o Mariola conta as 2 bordas)
 MM_POR_CONTAGEM = math.pi * DIAMETRO / CONTAGENS_POR_VOLTA
 
-motores = Motores(False)             # False: eu decido quando mandar (atualiza_motores)
-motores.direcao_motor(2, Motores.INVERTIDO)
+motores = PlacaMariola(False)        # False: eu decido quando mandar (atualiza_motores)
+motores.direcao_motor(2, PlacaMariola.INVERTIDO)
 
 
 def andado_mm():

@@ -8,3 +8,6 @@ eeprom_pacoca.bin
 # pacote portátil (Python + g++ para Windows) e o zip: montados por ferramentas/monta_portatil.py
 portatil/
 dist/
+# fotos da câmera de linha (--grava-camera, GravarFotos.bat, grava_passeio.py com GRAVA_NO_PROGRAMA)
+dados_sim*/
+exemplo_aluno/fotos/

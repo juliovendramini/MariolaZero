@@ -12,12 +12,17 @@ class Giroscopio:
     GYRO2 = 1
     GYRO_CAL = 2
     ROS_IMU = 3
+    ROS_IMU_25HZ = 4
+    GYRO_MAG = 5    # como GYRO + rumo absoluto do norte (precisa do LIS3MDL)
+    GYRO_MAG2 = 6   # alternar GYRO_MAG <-> GYRO_MAG2 zera o Z
+    MAG_CAL = 7     # calibração do magnetômetro
+    ULTIMO_MODO = 7
     modo = 0
     quantidade_bytes_modo = 8
 
     def __init__(self, porta_serial):
-        # 8 valores (modo GYRO/GYRO2)
-        self.lista = [0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00]
+        # 8 bytes nos modos GYRO/GYRO2, 10 bytes nos modos GYRO_MAG/GYRO_MAG2 (o 5º valor é o rumo)
+        self.lista = [0x00] * 10
         
         # Dados ROS IMU (modo ROS_IMU)
         self.qw = 1.0  # Quaternion w
@@ -88,14 +93,16 @@ class Giroscopio:
             self._thread.join()
 
     def set_modo(self, modo):
-        if modo < 0 or modo > 3:
-            raise ValueError('Modo inválido. Deve ser 0, 1, 2 ou 3.')
+        if modo < 0 or modo > self.ULTIMO_MODO:
+            raise ValueError(f'Modo inválido. Deve ser de 0 a {self.ULTIMO_MODO}.')
         self.modo = modo
         if modo in {self.GYRO, self.GYRO2}:
             self.quantidade_bytes_modo = 8
-        elif modo == self.GYRO_CAL:
+        elif modo in {self.GYRO_MAG, self.GYRO_MAG2}:
+            self.quantidade_bytes_modo = 10
+        elif modo in {self.GYRO_CAL, self.MAG_CAL}:
             self.quantidade_bytes_modo = 1
-        elif modo == self.ROS_IMU:
+        elif modo in {self.ROS_IMU, self.ROS_IMU_25HZ}:
             self.quantidade_bytes_modo = 40  # 10 floats = 40 bytes
 
     def atualiza(self):
@@ -110,8 +117,8 @@ class Giroscopio:
 
         # Verifica se recebeu exatamente self.quantidade_bytes_modo bytes
         if len(dados) == self.quantidade_bytes_modo:
-            if self.modo == self.ROS_IMU:
-                # Modo ROS_IMU: 10 floats (40 bytes)
+            if self.modo in {self.ROS_IMU, self.ROS_IMU_25HZ}:
+                # Modo ROS_IMU/ROS_IMU_25HZ: 10 floats (40 bytes)
                 # Formato: qw, qx, qy, qz, ang_vel_x, ang_vel_y, ang_vel_z, lin_acc_x, lin_acc_y, lin_acc_z
                 values = struct.unpack('<10f', dados)  # Little-endian, 10 floats
                 
@@ -149,10 +156,25 @@ class Giroscopio:
         angulo_z = struct.unpack('>h', bytes(self.lista[4:6]))[0]
         return angulo_z
 
+    def le_rumo_norte(self):
+        """Rumo absoluto em graus (0 = norte, 90 = leste), do eixo X do sensor.
+
+        Só nos modos GYRO_MAG/GYRO_MAG2. Devolve None se não houver rumo (sem LIS3MDL,
+        sem calibração do magnetômetro ou fora desses modos).
+        """
+        if self.modo not in {self.GYRO_MAG, self.GYRO_MAG2} or len(self.lista) < 10:
+            return None
+        rumo = struct.unpack('>h', bytes(self.lista[8:10]))[0]
+        return None if rumo < 0 else rumo
+
     def reseta_z(self):
-        # apenas troco o modo de GYRO para GYRO2 ou o contrário
+        # apenas troco o modo para o par dele (GYRO <-> GYRO2, GYRO_MAG <-> GYRO_MAG2)
         if self.modo == self.GYRO:
             self.modo = self.GYRO2
+        elif self.modo == self.GYRO_MAG:
+            self.modo = self.GYRO_MAG2
+        elif self.modo == self.GYRO_MAG2:
+            self.modo = self.GYRO_MAG
         else:
             self.modo = self.GYRO
         time.sleep(0.025)
@@ -331,4 +353,34 @@ class Giroscopio:
             return False
         # Aguarda 5 segundos para a calibração
         print('Calibração concluída')
+        return True
+
+    def calibra_magnetometro(self, tempo_maximo=65.0):
+        """Calibra o LIS3MDL: gire o robô pelo menos 2 voltas completas no chão
+        (de preferência inclinando/virando em várias direções também).
+
+        O Arduino termina sozinho quando o giroscópio conta 2 voltas (no máximo 60 s).
+        Devolve True se calibrou. Volta para o modo GYRO_MAG no final.
+        """
+        self._parar_thread()
+        self.set_modo(self.MAG_CAL)
+        time.sleep(0.05)   # deixa chegar o resto de uma resposta atrasada da thread antes de limpar
+        self.ser.reset_input_buffer()
+        self.ser.write(bytes([self.modo]))
+        inicio = time.time()
+        resultado = None
+        while time.time() - inicio < tempo_maximo:
+            dados = self.ser.read(1)
+            if len(dados) == 1:
+                resultado = dados[0]
+                break
+        self.set_modo(self.GYRO_MAG)
+        self._iniciar_thread()
+        if resultado is None:
+            print('Tempo de calibração do magnetômetro excedido')
+            return False
+        if resultado != 1:
+            print('Calibração do magnetômetro falhou (sem LIS3MDL ou não girou 2 voltas)')
+            return False
+        print('Calibração do magnetômetro concluída')
         return True

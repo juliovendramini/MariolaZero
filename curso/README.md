@@ -95,3 +95,13 @@ robô real, copie as bibliotecas que eles importam para dentro da pasta (módulo
 * **`z()` positivo = esquerda** (anti-horário). O giroscópio do Mariola é positivo no horário:
   os códigos trocam o sinal numa função só.
 * **Lados:** canal 0 do sensor de linha e TCS 1 ficam à **esquerda** do robô.
+
+## Licença
+
+O texto, as imagens e o site do curso são
+[CC BY-NC-SA 4.0](https://github.com/juliovendramini/MariolaZero/blob/main/curso/LICENSE): pode usar
+em aula, adaptar e publicar a sua versão, com crédito ao autor, sem vender e com a mesma licença. Os
+programas de [`codigos/`](codigos/) são
+[MIT](https://github.com/juliovendramini/MariolaZero/blob/main/curso/codigos/LICENSE): copie à vontade
+para o código da equipe. As licenças das outras partes (bibliotecas, placa, firmware, simuladores)
+estão na [seção "Licenças" do repositório](https://github.com/juliovendramini/MariolaZero#licenças).

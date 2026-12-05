@@ -45,6 +45,7 @@ def _xor(buf):
 
 class FirmwareMariola:
     nivel_buzzer_eeprom = False      # endereço 32 da EEPROM: True = buzzer liga em HIGH (padrão: LOW)
+    pwm_maximo_eeprom = 255          # endereço 33: PWM máximo dos 4 motores (firmware de 25/11/2026)
 
     def __init__(self, mundo):
         self.w = mundo
@@ -60,6 +61,13 @@ class FirmwareMariola:
         self.buzzer_freq = 0         # Hz do tom avulso
         self.buzzer_fim = -math.inf
         self.buzzer_liga_high = FirmwareMariola.nivel_buzzer_eeprom   # EEPROM: vale para o brick todo
+        self._aplica_pwm_maximo(FirmwareMariola.pwm_maximo_eeprom)
+
+    def _aplica_pwm_maximo(self, valor):
+        """aplicaPwmMaximo: o teto vale para os 4 motores (potência, PID e calibração)"""
+        FirmwareMariola.pwm_maximo_eeprom = valor or 255
+        for m in self.w.por_mariola.values():
+            m.pwm_maximo = FirmwareMariola.pwm_maximo_eeprom
 
     def motor(self, canal):
         return self.w.por_mariola.get(canal)
@@ -85,7 +93,7 @@ class FirmwareMariola:
         if t < self.ocupado_ate:          # calibrando: não atende a serial
             return None
         cmd = f[0]
-        if cmd < 0xEC or cmd > 0xFD:
+        if cmd < 0xEB or cmd > 0xFD:
             return None
         self.ultimo = t
         if self.desativado:
@@ -105,6 +113,10 @@ class FirmwareMariola:
             return (b'\xFD', 0.0002)
         if cmd in (0xEF, 0xEE, 0xED, 0xEC):
             return (self._buzzer(cmd, f, t), 0.0003)
+        if cmd == 0xEB:                                      # CONFIGURA_PWM_MAXIMO: 1-255 grava, 0 consulta
+            if f[1] != 0:
+                self._aplica_pwm_maximo(f[1])
+            return (bytes([0xEB, FirmwareMariola.pwm_maximo_eeprom, 0]), 0.0003)
         if cmd in (0xFC, 0xF8):                              # ENVIA_MOTORES / 4X4 (PID)
             modo4x4 = cmd == 0xF8
             v = [_s8(f[1]), _s8(f[2]), _s8(f[3]), _s8(f[4])]
@@ -190,6 +202,11 @@ class FirmwareMariola:
             return (b'\xF4' + struct.pack('>ii', c1, c2) + bytes([estado]), 0.0004)
         if cmd == 0xF3:                                      # CALIBRA_MOTORES (bloqueia ~30 s)
             self.ocupado_ate = t + 30.0
+            for canal in (1, 2):                             # mede sob o PWM máximo (sem teto: a de sempre)
+                m = self.motor(canal)
+                if m is not None:
+                    c = int(m.cal_cheia * m.pwm_maximo / 255.0)
+                    m.cal = [c, -c]
             return (b'\xF3', 0.0002)
         if cmd == 0xF2:                                      # ATIVA_VENTOINHA
             if self.modo_timer2 == TIMER2_LIVRE:             # configuraTimer2PWMVentoinha (servos 1-4 seguem)
@@ -274,6 +291,8 @@ class FirmwarePlaca:
     MODO_PID, MODO_PWM, SET_FREIO, RESET, CALIBRACAO = 0, 1, 2, 3, 4
     SET_KP, SET_KI, SET_KD, SET_CAL, ATUALIZA, GET_CAL = 5, 6, 7, 8, 9, 10
     SET_KP_FREIO, SET_KD_FREIO, SET_DELTA_FREIO = 11, 12, 13
+    SET_PWM_MAXIMO = 18
+    pwm_maximo_eeprom = {}           # id da placa -> PWM máximo (endereço 36 da EEPROM, firmware de 25/11/2026)
 
     def __init__(self, mundo, motor, id_placa):
         self.w = mundo
@@ -282,6 +301,7 @@ class FirmwarePlaca:
         self.ultimo = 0.0
         self.modo_atual = 0
         self.ocupado_ate = -1.0
+        motor.pwm_maximo = FirmwarePlaca.pwm_maximo_eeprom.get(id_placa, 255)
 
     def _resp(self, b2, payload4, modo=None):
         p = bytes([self.id, self.modo_atual if modo is None else modo, b2 & 0xFF]) + payload4
@@ -308,7 +328,7 @@ class FirmwarePlaca:
             self.ocupado_ate = t + 14.0
             m.para()
             m.contagem = 0.0
-            c = int(0.8 * m.vlivre / 40.0)
+            c = int(0.8 * m.vlivre * (m.pwm_maximo / 255.0) / 40.0)   # mede sob o PWM máximo
             m.cal = [c, -c]
             h, ah = struct.pack('>h', c), struct.pack('>h', -c)
             return (self._resp(1, h + ah, self.CALIBRACAO), 14.0)    # [2] = estado: calibrado, ok
@@ -322,6 +342,11 @@ class FirmwarePlaca:
         if modo in (self.SET_KP, self.SET_KI, self.SET_KD, self.SET_KP_FREIO,
                     self.SET_KD_FREIO, self.SET_DELTA_FREIO):
             return (self._resp(0, bytes([f[2], f[3], 0, 0]), modo), 0.0008)
+        if modo == self.SET_PWM_MAXIMO:                      # 1-255 grava, 0 só consulta
+            if f[2] != 0:
+                FirmwarePlaca.pwm_maximo_eeprom[self.id] = f[2]
+                m.pwm_maximo = f[2]
+            return (self._resp(m.pwm_maximo, bytes(4), modo), 0.0008)
         if modo == self.SET_FREIO:
             m.travado = f[2] == 1
             return (self._padrao(t), 0.0008)

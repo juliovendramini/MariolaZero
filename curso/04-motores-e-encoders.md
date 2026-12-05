@@ -3,7 +3,7 @@
 **Objetivo:** controlar as rodas por velocidade e por potência, medir quanto o robô andou com o
 encoder, andar distâncias exatas e montar a tração 4x4 com as placas de motor.
 
-Referência: [`Motores`](referencia/motores.md), [`PlacaControleMotor`](referencia/placaControleMotor.md).
+Referência: [`PlacaMariola`](referencia/placaMariola.md), [`PlacaControleMotor`](referencia/placaControleMotor.md).
 Códigos: [`codigos/02_motores/`](codigos/02_motores/).
 
 ## 4.1 Velocidade ou potência?
@@ -24,8 +24,8 @@ Em vez de espalhar `motores.velocidade_motores(...)` pelo código, crie uma fun�
 mudar (4x4, esteira), você muda **um lugar só**.
 
 ```python
-motores = Motores(False)                       # eu decido quando enviar
-motores.direcao_motor(2, Motores.INVERTIDO)
+motores = PlacaMariola(False)                  # eu decido quando enviar
+motores.direcao_motor(2, PlacaMariola.INVERTIDO)
 
 def anda(ve, vd):
     """Velocidade dos lados esquerdo e direito, -100 a 100."""
@@ -35,7 +35,7 @@ def anda(ve, vd):
     motores.atualiza_motores()                 # envia E lê os encoders: 1 pacote só
 ```
 
-Com `Motores(False)`, mudar os dois motores e enviar **um** pacote é mais rápido e os dois mudam
+Com `PlacaMariola(False)`, mudar os dois motores e enviar **um** pacote é mais rápido e os dois mudam
 juntos. E o `atualiza_motores()` já traz a contagem dos encoders de graça.
 
 Como o robô se move com `anda(ve, vd)`:
@@ -112,8 +112,8 @@ A placa sabe parar sozinha numa contagem: `move_motores(v1, contagens1, v2, cont
 motores.move_motores(40, 1156, 40, 1156)        # 1 volta da roda
 while True:
     motores.estado()                            # só LÊ, não reenvia a velocidade
-    if (motores.estado_motor(1) == Motores.PARADO and
-            motores.estado_motor(2) == Motores.PARADO):
+    if (motores.estado_motor(1) == PlacaMariola.PARADO and
+            motores.estado_motor(2) == PlacaMariola.PARADO):
         break
     time.sleep(0.02)
 motores.velocidade_motores(0, 0)                # IMPORTANTE (veja abaixo)
@@ -165,7 +165,7 @@ Se você não sabe os IDs das suas placas: `PlacaControleMotor.buscar_motores(Po
 
 ## 4.7 Freio, PID e calibração
 
-* **Freio:** `motores.set_modo_freio(Motores.HOLD)` faz o motor **segurar** quando a velocidade é 0
+* **Freio:** `motores.set_modo_freio(PlacaMariola.HOLD)` faz o motor **segurar** quando a velocidade é 0
   (bom para não escorregar na rampa). Nas placas: `set_freio(PlacaControleMotor.FREIO_TRAVADO)`.
 * **PID:** `motores.pid_motor(kp, ki, kd)` grava novas constantes na placa. Só mexa se o motor
   oscilar ou demorar a atingir a velocidade.
@@ -180,7 +180,7 @@ Se você não sabe os IDs das suas placas: `PlacaControleMotor.buscar_motores(Po
 motores.set_led_rgb_all(255, 0, 0)        # todos vermelhos
 motores.set_led_rgb_one(3, 0, 0, 255)     # LED 3 azul
 motores.move_servo(1, 90)                 # servo comum no conector SERVOS 1
-motores.atualiza_servos()                 # (com Motores(False))
+motores.atualiza_servos()                 # (com PlacaMariola(False))
 ```
 
 ## Exercícios

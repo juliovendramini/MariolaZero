@@ -1,5 +1,5 @@
 #!/bin/bash
-# Grava o firmware do Mariola (ATmega328PB, placaBrickVendra) pelo bootloader, com o avrdude.
+# Grava o firmware do Mariola (ATmega328PB, mariolaZeroFirmware) pelo bootloader, com o avrdude.
 # Roda no próprio brick:  bash grava_mariola.sh [arquivo.hex]      (-n = só confere, não grava)
 # O RESET do Mariola é apertado À MÃO, na hora do ENTER (a placa não reinicia sozinha pela serial).
 # Explicação completa: LEIAME.md (nesta pasta).
@@ -7,7 +7,7 @@
 cd "$(dirname "$0")" || exit 1
 SO_CONFERE=0
 if [ "${1:-}" = "-n" ]; then SO_CONFERE=1; shift; fi
-HEX="${1:-placaBrickVendra.ino.eightanaloginputs_328pb.hex}"
+HEX="${1:-mariolaZeroFirmware.hex}"
 
 if [ ! -f "$HEX" ]; then
     echo "Não achei o arquivo $HEX nesta pasta."

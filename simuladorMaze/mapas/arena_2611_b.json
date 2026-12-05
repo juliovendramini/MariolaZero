@@ -1,0 +1,36 @@
+{
+  "_comentario": "Arena da foto 2 de 26/11/2026 (em L, foto muito inclinada): APROXIMADA. A forma (10 x 3 em cima e 4 x 3 descendo à esquerda), a escada entre paredes descendo do vermelho, os dois vermelhos, os dois pratas, os corredores do meio e o \"caracol\" da direita saíram da foto; várias paredes do meio e de baixo foram supostas (as paredes escondem o chão). A escada é de um ladrilho (15°). Início suposto.",
+  "formato": "maze-sim-1",
+  "nome": "arena_2611_b",
+  "linhas": 6,
+  "colunas": 10,
+  "inicio": {"linha": 5, "coluna": 3, "direcao": "N"},
+  "semente": 1,
+  "espessura_parede": 20.0,
+  "paredes_h": [
+    "1111111111",
+    "0110001110",
+    "0010100000",
+    "0001111111",
+    "0100111111",
+    "0000111111",
+    "1111111111"
+  ],
+  "paredes_v": [
+    "10011100001",
+    "11101010011",
+    "11100011001",
+    "11011111111",
+    "11101111111",
+    "10001111111"
+  ],
+  "ladrilhos": [
+    {"linha": 0, "coluna": 2, "piso": "prata"},
+    {"linha": 1, "coluna": 0, "piso": "vermelho"},
+    {"linha": 2, "coluna": 0, "terreno": "escada", "sobe": "N", "graus": 15},
+    {"linha": 2, "coluna": 9, "piso": "prata"},
+    {"linha": 4, "coluna": 2, "piso": "vermelho"},
+    {"linha": 5, "coluna": 1, "terreno": "detritos"}
+  ],
+  "vitimas": []
+}

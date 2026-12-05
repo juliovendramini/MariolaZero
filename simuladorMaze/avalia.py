@@ -16,6 +16,8 @@ Opções úteis:
     --aluno "Nome"            vai no relatório (resultados/*.json)
     --semente-mapas N         (pista surpresa) muda as pistas sorteadas. O professor pode usar
                               uma semente que os alunos não conhecem no dia da avaliação.
+    --ladrilho-variavel MM    (Maze) ladrilhos de 300-MM a 300+MM mm, sorteados pela semente de cada
+                              rodada (20 = de 28 a 32 cm, como nas pistas oficiais)
 
 O relatório de cada avaliação fica em resultados/ (com o placar de cada rodada e uma "impressão
 digital" dos arquivos .py do programa). As pistas surpresa ficam em resultados/mapas/: abra a
@@ -145,6 +147,8 @@ def roda(job):
            '--robo', job['robo'], '--mapa', job['mapa'], '--programa', job['programa'],
            '--semente', str(job['semente']), '--tempo', str(job['tempo']),
            '--velocidade', str(job['velocidade']), '--resultado', arq_json]
+    if job.get('ladrilho_variavel') is not None:
+        cmd += ['--ladrilho-variavel', str(job['ladrilho_variavel'])]
     # pasta de trabalho própria (ver pasta_rodada); o .ino do Paçoca fica como está
     trabalho = None if job['programa'].lower().endswith('.ino') else pasta_rodada(job['programa'])
     if trabalho:
@@ -283,6 +287,9 @@ def main():
     ap.add_argument('--paralelo', type=int, default=None)
     ap.add_argument('--velocidade', type=float, default=None)
     ap.add_argument('--aluno', default='')
+    if not LINE:
+        ap.add_argument('--ladrilho-variavel', type=float, default=None, metavar='MM',
+                        help='ladrilhos de 300-MM a 300+MM mm, sorteados pela semente de cada rodada')
     a = ap.parse_args()
 
     if a.lista:
@@ -345,7 +352,8 @@ def main():
     print(cabecalho())
 
     jobs = [{'i': i, 'rotulo': rotulo, 'semente': s, 'mapa': mp, 'robo': robo, 'programa': programa,
-             'tempo': tempo, 'velocidade': velocidade} for i, (s, mp) in enumerate(zip(sementes, mapas))]
+             'tempo': tempo, 'velocidade': velocidade,
+             'ladrilho_variavel': getattr(a, 'ladrilho_variavel', None)} for i, (s, mp) in enumerate(zip(sementes, mapas))]
     t0 = time.time()
     resultados = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=paralelo) as ex:

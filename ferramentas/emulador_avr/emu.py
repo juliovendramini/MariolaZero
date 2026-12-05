@@ -15,7 +15,6 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 BUILDS = os.path.join(AQUI, 'builds')
 COLS = 11
 PB, PC, PD, PE = 0, 1, 2, 3
-NOME_INO = {'brick': 'placaBrickVendra.ino', 'placa': 'placaControleMotor.ino'}
 
 
 def _acha_gxx():
@@ -59,7 +58,7 @@ dll.emu_mem.argtypes = [ctypes.c_uint16, ctypes.c_char_p, ctypes.c_int, ctypes.c
 
 def firmware(placa, qual):
     """(hex, elf) do firmware 'antigo' ou 'novo' do 'brick' ou da 'placa' (compilados pelo compila.py)"""
-    base = os.path.join(BUILDS, '%s_%s' % (placa, qual), NOME_INO[placa])
+    base = os.path.join(BUILDS, '%s_%s' % (placa, qual), 'firmware.ino')
     if not os.path.exists(base + '.hex'):
         sys.exit('Falta o firmware %s do %s: rode "python compila.py" primeiro.' % (qual, placa))
     return base + '.hex', (base + '.elf' if os.path.exists(base + '.elf') else None)
@@ -206,7 +205,7 @@ class Emu:
         dll.emu_falha(m, falha, float(fator_re))
 
 
-# ---------------------------------------------------------------- protocolo do Mariola (libs/motores.py)
+# ---------------------------------------------------------------- protocolo do Mariola (libs/placaMariola.py)
 ENVIA_SERVOS, ENVIA_MOTORES, ATUALIZA, POTENCIA, MOTORES_4X4 = 0xFD, 0xFC, 0xFB, 0xFA, 0xF8
 BREAK, HOLD = 0, 1
 

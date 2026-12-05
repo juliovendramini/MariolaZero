@@ -51,12 +51,12 @@ Meta: {meta}
 """
 import time
 
-from motores import Motores
+from placaMariola import PlacaMariola
 from portas import Portas
 from sensorCorReflexao import CorReflexao
 
-motores = Motores(False)
-motores.direcao_motor(2, Motores.INVERTIDO)
+motores = PlacaMariola(False)
+motores.direcao_motor(2, PlacaMariola.INVERTIDO)
 sensor = CorReflexao(Portas.SERIAL6)
 
 while not sensor.conectado:      # espera a primeira leitura chegar do sensor

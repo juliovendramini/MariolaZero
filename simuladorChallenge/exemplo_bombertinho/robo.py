@@ -10,7 +10,7 @@ import os
 import time
 
 from giroscopio import Giroscopio
-from motores import Motores
+from placaMariola import PlacaMariola
 from pinosDigitais import PinosDigitais
 from placaControleMotor import PlacaControleMotor
 from portas import Portas
@@ -64,8 +64,8 @@ class Robo:
     def __init__(self):
         # 4 rodas mecanum: traseiras no Mariola, dianteiras nas placas de motor
         # canal 1 do Mariola = traseira DIREITA, canal 2 = traseira esquerda (invertido)
-        self.motores = Motores(False)
-        self.motores.direcao_motor(2, Motores.INVERTIDO)
+        self.motores = PlacaMariola(False)
+        self.motores.direcao_motor(2, PlacaMariola.INVERTIDO)
         porta = Portas().abre_porta_serial(Portas.SERIAL2, 250000, timeout=0.005)
         self.m_de = PlacaControleMotor(porta, 8)      # dianteira esquerda
         self.m_dd = PlacaControleMotor(porta, 51)     # dianteira direita

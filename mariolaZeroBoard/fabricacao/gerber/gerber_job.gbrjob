@@ -1,0 +1,12 @@
+G04 Gerber job file.*
+%TF.FileFunction,JobInfo*%
+%TF.GenerationSoftware,Autodesk,EAGLE,9.0.0*%
+%TF.CreationDate,2026-04-01T22:59:37Z*%
+%TF.Part,Single*%
+%MOMM*%
+%TJ.B_ID,MariolaZeroPotencia*%
+%TJ.B_LayerNum,2*%
+%TJ.B_Thickness,1.570000*%
+%TJ.B_Size_X,103.600000*%
+%TJ.B_Size_Y,65.000000*%
+M02*

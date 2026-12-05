@@ -1,0 +1,31 @@
+{
+  "_comentario": "Arena da foto 3 de 26/11/2026 (4 placas de 3 x 4, foto quase de cima): 12 x 4, contada a olho (sem calibração). Escada na fileira de cima (do patamar da esquerda para o corredor, 20°, degraus de 15 mm: 8 degraus, como na foto). Supostos: o início, o canto de cima da direita aberto (senão só se chegava lá pelo preto). Vítimas não postas.",
+  "formato": "maze-sim-1",
+  "nome": "arena_2611_c",
+  "linhas": 4,
+  "colunas": 12,
+  "inicio": {"linha": 2, "coluna": 0, "direcao": "L"},
+  "semente": 1,
+  "espessura_parede": 20.0,
+  "paredes_h": [
+    "111111111111",
+    "111111000100",
+    "010000000000",
+    "000010000000",
+    "111111111111"
+  ],
+  "paredes_v": [
+    "1000000101001",
+    "1000000111001",
+    "1010010000001",
+    "1001001011111"
+  ],
+  "ladrilhos": [
+    {"linha": 0, "coluna": 1, "terreno": "escada", "sobe": "O", "graus": 20, "degrau_mm": 15},
+    {"linha": 1, "coluna": 3, "piso": "azul"},
+    {"linha": 1, "coluna": 6, "piso": "vermelho"},
+    {"linha": 1, "coluna": 10, "piso": "preto"},
+    {"linha": 3, "coluna": 0, "piso": "prata"}
+  ],
+  "vitimas": []
+}

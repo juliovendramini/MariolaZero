@@ -1,0 +1,329 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Padrão de código das equipes</title><style>
+@page { size: A4; margin: 16mm 15mm 18mm 15mm;
+        @bottom-center { content: counter(page) " / " counter(pages); font: 9pt 'Segoe UI', sans-serif;
+                         color: #777; }
+        @bottom-left { content: "Padrão de código das equipes"; font: 9pt 'Segoe UI', sans-serif;
+                       color: #777; } }
+@page :first { @bottom-left { content: none; } }
+* { box-sizing: border-box; }
+body { font: 10.5pt/1.5 'Segoe UI', Arial, sans-serif; color: #1d1d1f; margin: 0; }
+.capa { border-bottom: 3px solid #1f6feb; padding-bottom: 8mm; margin-bottom: 6mm; }
+.capa .equipe { font-size: 10pt; letter-spacing: .08em; text-transform: uppercase; color: #1f6feb;
+                font-weight: 600; }
+.capa h1 { font-size: 26pt; margin: 2mm 0 1mm; border: 0; }
+.capa .data { color: #666; }
+h1 { font-size: 18pt; }
+h2 { font-size: 15pt; color: #1f6feb; border-bottom: 1px solid #c9d7f0; padding-bottom: 1mm;
+     margin: 8mm 0 3mm; break-after: avoid; }
+h3 { font-size: 11.5pt; margin: 5mm 0 1.5mm; break-after: avoid; }
+h3 .codigo { display: inline-block; min-width: 9mm; padding: 0 1.5mm; margin-right: 1.5mm;
+             border-radius: 3px; background: #1f6feb; color: #fff; font-size: 10pt; text-align: center; }
+h3 .codigo.aviso { background: #d29922; }
+p { margin: 1.5mm 0; }
+ul { margin: 1.5mm 0; padding-left: 6mm; }
+li { margin: .6mm 0; }
+code { font-family: Consolas, 'Cascadia Mono', monospace; font-size: 9.5pt; background: #f2f4f7;
+       padding: 0 .8mm; border-radius: 2px; }
+pre { background: #f6f8fa; border: 1px solid #dde3ea; border-left: 3px solid #1f6feb; border-radius: 4px;
+      padding: 2.5mm 3mm; font-size: 9pt; line-height: 1.4; overflow: hidden; white-space: pre-wrap;
+      break-inside: avoid; margin: 2mm 0; }
+pre code { background: none; padding: 0; font-size: 9pt; }
+table { border-collapse: collapse; width: 100%; margin: 2mm 0; font-size: 9.5pt; break-inside: avoid; }
+th, td { border: 1px solid #dde3ea; padding: 1.2mm 2mm; text-align: left; vertical-align: top; }
+th { background: #eef3fb; }
+hr { border: 0; border-top: 1px solid #dde3ea; margin: 6mm 0; }
+.nivel { font-size: 9.5pt; }
+.resumo { break-after: page; }
+.resumo h2 { margin-top: 2mm; }
+.resumo table { font-size: 9.5pt; }
+.resumo th, .resumo td { padding: .5mm 2mm; }
+.resumo td.grupo { background: #f6f8fa; font-weight: 600; color: #1f6feb; }
+.resumo td.cod { width: 12mm; font-weight: 700; text-align: center; }
+.resumo td.niv { width: 16mm; text-align: center; }
+.tag { display: inline-block; padding: 0 2mm; border-radius: 3px; font-size: 8.5pt; font-weight: 600; }
+.tag.ERRO { background: #ffe1e0; color: #b42318; }
+.tag.aviso { background: #fff3cd; color: #8a5a00; }
+.tag.claude { background: #e8e1ff; color: #5b3cc4; }
+.legenda { font-size: 9.5pt; color: #444; margin-top: 3mm; }
+.analise { margin-top: 4mm; border: 1px dashed #9db4dd; border-radius: 4px; padding: 2.5mm 3.5mm;
+           font-size: 9.5pt; background: #fbfcff; }
+pre { line-height: 125%; }
+td.linenos .normal { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: #666666; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hl .hll { background-color: #ffffcc }
+.hl { background: #f0f0f0; }
+.hl .c { color: #60A0B0; font-style: italic } /* Comment */
+.hl .err { border: 1px solid #F00 } /* Error */
+.hl .k { color: #007020; font-weight: bold } /* Keyword */
+.hl .o { color: #666 } /* Operator */
+.hl .ch { color: #60A0B0; font-style: italic } /* Comment.Hashbang */
+.hl .cm { color: #60A0B0; font-style: italic } /* Comment.Multiline */
+.hl .cp { color: #007020 } /* Comment.Preproc */
+.hl .cpf { color: #60A0B0; font-style: italic } /* Comment.PreprocFile */
+.hl .c1 { color: #60A0B0; font-style: italic } /* Comment.Single */
+.hl .cs { color: #60A0B0; background-color: #FFF0F0 } /* Comment.Special */
+.hl .gd { color: #A00000 } /* Generic.Deleted */
+.hl .ge { font-style: italic } /* Generic.Emph */
+.hl .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.hl .gr { color: #F00 } /* Generic.Error */
+.hl .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.hl .gi { color: #00A000 } /* Generic.Inserted */
+.hl .go { color: #888 } /* Generic.Output */
+.hl .gp { color: #C65D09; font-weight: bold } /* Generic.Prompt */
+.hl .gs { font-weight: bold } /* Generic.Strong */
+.hl .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.hl .gt { color: #04D } /* Generic.Traceback */
+.hl .kc { color: #007020; font-weight: bold } /* Keyword.Constant */
+.hl .kd { color: #007020; font-weight: bold } /* Keyword.Declaration */
+.hl .kn { color: #007020; font-weight: bold } /* Keyword.Namespace */
+.hl .kp { color: #007020 } /* Keyword.Pseudo */
+.hl .kr { color: #007020; font-weight: bold } /* Keyword.Reserved */
+.hl .kt { color: #902000 } /* Keyword.Type */
+.hl .m { color: #40A070 } /* Literal.Number */
+.hl .s { color: #4070A0 } /* Literal.String */
+.hl .na { color: #4070A0 } /* Name.Attribute */
+.hl .nb { color: #007020 } /* Name.Builtin */
+.hl .nc { color: #0E84B5; font-weight: bold } /* Name.Class */
+.hl .no { color: #60ADD5 } /* Name.Constant */
+.hl .nd { color: #555; font-weight: bold } /* Name.Decorator */
+.hl .ni { color: #D55537; font-weight: bold } /* Name.Entity */
+.hl .ne { color: #007020 } /* Name.Exception */
+.hl .nf { color: #06287E } /* Name.Function */
+.hl .nl { color: #002070; font-weight: bold } /* Name.Label */
+.hl .nn { color: #0E84B5; font-weight: bold } /* Name.Namespace */
+.hl .nt { color: #062873; font-weight: bold } /* Name.Tag */
+.hl .nv { color: #BB60D5 } /* Name.Variable */
+.hl .ow { color: #007020; font-weight: bold } /* Operator.Word */
+.hl .w { color: #BBB } /* Text.Whitespace */
+.hl .mb { color: #40A070 } /* Literal.Number.Bin */
+.hl .mf { color: #40A070 } /* Literal.Number.Float */
+.hl .mh { color: #40A070 } /* Literal.Number.Hex */
+.hl .mi { color: #40A070 } /* Literal.Number.Integer */
+.hl .mo { color: #40A070 } /* Literal.Number.Oct */
+.hl .sa { color: #4070A0 } /* Literal.String.Affix */
+.hl .sb { color: #4070A0 } /* Literal.String.Backtick */
+.hl .sc { color: #4070A0 } /* Literal.String.Char */
+.hl .dl { color: #4070A0 } /* Literal.String.Delimiter */
+.hl .sd { color: #4070A0; font-style: italic } /* Literal.String.Doc */
+.hl .s2 { color: #4070A0 } /* Literal.String.Double */
+.hl .se { color: #4070A0; font-weight: bold } /* Literal.String.Escape */
+.hl .sh { color: #4070A0 } /* Literal.String.Heredoc */
+.hl .si { color: #70A0D0; font-style: italic } /* Literal.String.Interpol */
+.hl .sx { color: #C65D09 } /* Literal.String.Other */
+.hl .sr { color: #235388 } /* Literal.String.Regex */
+.hl .s1 { color: #4070A0 } /* Literal.String.Single */
+.hl .ss { color: #517918 } /* Literal.String.Symbol */
+.hl .bp { color: #007020 } /* Name.Builtin.Pseudo */
+.hl .fm { color: #06287E } /* Name.Function.Magic */
+.hl .vc { color: #BB60D5 } /* Name.Variable.Class */
+.hl .vg { color: #BB60D5 } /* Name.Variable.Global */
+.hl .vi { color: #BB60D5 } /* Name.Variable.Instance */
+.hl .vm { color: #BB60D5 } /* Name.Variable.Magic */
+.hl .il { color: #40A070 } /* Literal.Number.Integer.Long */</style></head><body><div class="capa"><div class="equipe">Titãs da Robótica · Ifes Colatina</div><h1>Padrão de código das equipes</h1><div class="data">Versão de 05/12/2026 · curso/padrao-de-codigo.md</div></div><p>O código do robô é lido por muita gente: por quem entra na equipe no ano que vem, pelos colegas na
+véspera da competição, pelo professor e pelo Claude, que confere cada commit. Um padrão único faz o
+código de todo mundo parecer escrito por uma pessoa só, e o erro aparece mais rápido.</p>
+<p>Cada regra tem um código (C1, N1...). É esse código que aparece no verificador e nos avisos dos
+commits.</p>
+<ul>
+<li><strong>ERRO:</strong> arrume antes de levar o código para o robô de competição.</li>
+<li><strong>aviso:</strong> arrume quando mexer naquela parte do código.</li>
+</ul>
+<h2>Como conferir</h2>
+<p>O verificador é um arquivo só, <code>ferramentas/padrao_codigo/confere_padrao.py</code>, e só precisa do
+Python. Copie-o para a pasta do projeto (ele não confere a si mesmo) e rode no terminal:</p>
+<div class="hl"><pre><span></span><code>python confere_padrao.py .                  todos os .py da pasta e das subpastas (menos libs/)
+python confere_padrao.py . main.py robo.py  só esses arquivos
+python confere_padrao.py . --so-erros       só os erros
+python confere_padrao.py . --resumo         a contagem por arquivo
+</code></pre></div>
+
+<p>A pasta <code>libs/</code> (as bibliotecas do Mariola) fica de fora: ela não é da equipe.</p>
+<section class="resumo"><h2>As regras em uma página</h2><table><tr><th>código</th><th>nível</th><th>regra</th></tr><tr><td class="grupo" colspan="3">Comentários</td></tr><tr><td class="cod">C1</td><td class="niv"><span class="tag ERRO">ERRO</span></td><td>Todo arquivo começa dizendo o que ele faz</td></tr><tr><td class="cod">C2</td><td class="niv"><span class="tag ERRO">ERRO</span></td><td>Toda função tem docstring</td></tr><tr><td class="cod">C3</td><td class="niv"><span class="tag ERRO">ERRO</span></td><td>Toda classe tem docstring</td></tr><tr><td class="cod">C4</td><td class="niv"><span class="tag aviso">aviso</span></td><td>A docstring explica cada parâmetro, com a unidade</td></tr><tr><td class="grupo" colspan="3">Números e constantes</td></tr><tr><td class="cod">N1</td><td class="niv"><span class="tag ERRO">ERRO</span></td><td>Nenhum número solto: vira constante em MAIÚSCULAS</td></tr><tr><td class="cod">N2</td><td class="niv"><span class="tag ERRO">ERRO</span></td><td>Valor fixo tem o nome em MAIÚSCULAS</td></tr><tr><td class="cod">N3</td><td class="niv"><span class="tag ERRO">ERRO</span></td><td>Constante não muda durante o programa</td></tr><tr><td class="cod">N6</td><td class="niv"><span class="tag aviso">aviso</span></td><td>Constante não nasce dentro de função</td></tr><tr><td class="grupo" colspan="3">Nomes</td></tr><tr><td class="cod">N4</td><td class="niv"><span class="tag aviso">aviso</span></td><td>snake_case, PascalCase nas classes, MAIÚSCULAS nas constantes</td></tr><tr><td class="cod">N5</td><td class="niv"><span class="tag aviso">aviso</span></td><td>O nome diz o que guarda (nada de a, temp, v2)</td></tr><tr><td class="grupo" colspan="3">Funções</td></tr><tr><td class="cod">F1</td><td class="niv"><span class="tag aviso">aviso</span></td><td>No máximo 50 linhas</td></tr><tr><td class="cod">F2</td><td class="niv"><span class="tag ERRO">ERRO</span></td><td>Lista ou dicionário não é valor padrão de parâmetro</td></tr><tr><td class="grupo" colspan="3">Erros</td></tr><tr><td class="cod">E1</td><td class="niv"><span class="tag ERRO">ERRO</span></td><td>Nada de except: sem tipo (pega até o Ctrl+C)</td></tr><tr><td class="cod">E2</td><td class="niv"><span class="tag aviso">aviso</span></td><td>Erro não fica escondido com pass</td></tr><tr><td class="grupo" colspan="3">Organização</td></tr><tr><td class="cod">I1</td><td class="niv"><span class="tag ERRO">ERRO</span></td><td>Nada de from modulo import *</td></tr><tr><td class="cod">G1</td><td class="niv"><span class="tag aviso">aviso</span></td><td>Evite global</td></tr><tr><td class="cod">M1</td><td class="niv"><span class="tag aviso">aviso</span></td><td>Nada de código comentado</td></tr><tr><td class="cod">S1</td><td class="niv"><span class="tag ERRO">ERRO</span></td><td>O arquivo compila</td></tr><tr><td class="grupo" colspan="3">Conferidas pelo Claude no commit</td></tr><tr><td class="cod">R1</td><td class="niv"><span class="tag claude">Claude</span></td><td>Toda espera tem tempo máximo</td></tr><tr><td class="cod">R2</td><td class="niv"><span class="tag claude">Claude</span></td><td>Laço de controle sem print a cada volta</td></tr><tr><td class="cod">R3</td><td class="niv"><span class="tag claude">Claude</span></td><td>Só o robo.py importa as libs do Mariola</td></tr><tr><td class="cod">R4</td><td class="niv"><span class="tag claude">Claude</span></td><td>Caminho de arquivo a partir da pasta do programa</td></tr><tr><td class="cod">R5</td><td class="niv"><span class="tag claude">Claude</span></td><td>O main.py do commit é o de competição</td></tr><tr><td class="cod">R6</td><td class="niv"><span class="tag claude">Claude</span></td><td>Commit limpo (mensagem clara, sem __pycache__)</td></tr></table><p class="legenda"><span class="tag ERRO">ERRO</span> arrume antes de levar o código para o robô de competição. <span class="tag aviso">aviso</span> arrume quando mexer naquela parte. <span class="tag claude">Claude</span> o verificador não confere: o Claude confere lendo o commit.</p><div class="analise"><b>Para analisar:</b> leia as regras com o código da sua equipe aberto. Para cada regra, pense: ela ajuda ou atrapalha o nosso jeito de trabalhar? Falta alguma? Alguma está exigente demais? Anote o código da regra e a sua opinião para a conversa com a equipe.</div></section>
+<h2>1. Comentários</h2>
+<h3><span class="codigo">C1</span>Todo arquivo começa dizendo o que ele faz</h3>
+<p>Uma docstring ou um bloco de comentários <code>#</code> antes do primeiro comando:</p>
+<div class="hl"><pre><span></span><code><span class="sd">&quot;&quot;&quot;robo.py: o hardware do robô (motores, sensores, LEDs) com ações de nome fácil.</span>
+
+<span class="sd">Só este arquivo importa as libs do Mariola. O main.py e a navegação só chamam o Robo.</span>
+<span class="sd">&quot;&quot;&quot;</span>
+</code></pre></div>
+
+<h3><span class="codigo">C2</span>Toda função tem uma docstring (C3: toda classe também)</h3>
+<p>A docstring é o texto entre <code>"""</code> logo abaixo do <code>def</code>. Ela diz <strong>o que a função faz</strong>, não como.
+Aparece no VS Code quando o mouse passa em cima do nome da função, em qualquer arquivo.</p>
+<h3><span class="codigo aviso">C4</span>A docstring explica cada parâmetro, com a unidade</h3>
+<p>E diz o que a função devolve, se devolver alguma coisa:</p>
+<div class="hl"><pre><span></span><code><span class="k">def</span><span class="w"> </span><span class="nf">andar_mm</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">distancia_mm</span><span class="p">,</span> <span class="n">velocidade</span><span class="o">=</span><span class="n">VELOCIDADE_NORMAL</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">&quot;&quot;&quot;Anda reto e para depois de distancia_mm (mm; negativo = de ré).</span>
+
+<span class="sd">    velocidade: -100 a 100 (com o PID das placas).</span>
+<span class="sd">    Devolve True se andou tudo e False se o para-choque bateu antes.</span>
+<span class="sd">    &quot;&quot;&quot;</span>
+</code></pre></div>
+
+<p>O <code>__init__</code> não precisa de docstring se a classe tiver uma. Os outros métodos especiais
+(<code>__str__</code>, <code>__del__</code>...) também não precisam.</p>
+<p><strong>Comentário de linha</strong> (<code>#</code>) explica o <strong>porquê</strong>, não repete o código:</p>
+<div class="hl"><pre><span></span><code><span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">TEMPO_GIRO_ASSENTAR_S</span><span class="p">)</span>   <span class="c1"># ruim: &quot;# espera&quot;</span>
+                                    <span class="c1"># bom:  &quot;# o robô ainda gira um pouco depois de parar o motor&quot;</span>
+</code></pre></div>
+
+<h2>2. Números e constantes</h2>
+<h3><span class="codigo">N1</span>Nenhum número solto no código</h3>
+<p>Todo número com significado (velocidade, distância, tempo, limiar, ganho, porta, cor) vira uma
+<strong>constante</strong>: um nome em <code>MAIÚSCULAS</code>, criado no topo do arquivo, com a unidade no nome ou num
+comentário.</p>
+<p>Antes:</p>
+<div class="hl"><pre><span></span><code><span class="k">if</span> <span class="n">distancia</span> <span class="o">&lt;</span> <span class="mi">160</span><span class="p">:</span>
+    <span class="n">motores</span><span class="o">.</span><span class="n">velocidade_motores</span><span class="p">(</span><span class="mi">63</span><span class="p">,</span> <span class="mi">63</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.3</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Depois:</p>
+<div class="hl"><pre><span></span><code><span class="n">DISTANCIA_SEM_PAREDE_MM</span> <span class="o">=</span> <span class="mi">160</span>   <span class="c1"># o VL53 lateral leu mais que isso: não tem parede daquele lado</span>
+<span class="n">VELOCIDADE_NORMAL</span> <span class="o">=</span> <span class="mi">63</span>          <span class="c1"># -100 a 100</span>
+<span class="n">TEMPO_ASSENTAR_S</span> <span class="o">=</span> <span class="mf">0.3</span>          <span class="c1"># segundos parado para o robô parar de balançar</span>
+
+<span class="k">if</span> <span class="n">distancia</span> <span class="o">&lt;</span> <span class="n">DISTANCIA_SEM_PAREDE_MM</span><span class="p">:</span>
+    <span class="n">motores</span><span class="o">.</span><span class="n">velocidade_motores</span><span class="p">(</span><span class="n">VELOCIDADE_NORMAL</span><span class="p">,</span> <span class="n">VELOCIDADE_NORMAL</span><span class="p">)</span>
+    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">TEMPO_ASSENTAR_S</span><span class="p">)</span>
+</code></pre></div>
+
+<p>Por quê:</p>
+<ul>
+<li>o nome explica o número (ninguém sabe o que é <code>160</code> daqui a um mês);</li>
+<li>para ajustar no robô, mude <strong>um lugar só</strong>, no topo, sem caçar o número pelo código;</li>
+<li>o mesmo valor usado em três lugares não fica diferente num deles.</li>
+</ul>
+<p>Sufixos de unidade: <code>_MM</code>, <code>_CM</code>, <code>_S</code> (segundos), <code>_MS</code>, <code>_GRAUS</code>. Velocidade é sempre de -100 a
+100: não precisa de sufixo.</p>
+<p><strong>Podem ficar soltos</strong> (não precisam de constante):</p>
+<ul>
+<li><code>0</code>, <code>1</code>, <code>-1</code> e <code>2</code>;</li>
+<li>índice simples: <code>resultado[0]</code>, <code>leituras[-1]</code> (uma fatia como <code>img[10:240]</code> <strong>precisa</strong> de
+  constante);</li>
+<li>expoente: <code>x ** 2</code>, <code>x ** 0.5</code>;</li>
+<li>casas decimais do <code>round(valor, 2)</code>;</li>
+<li>valor padrão de parâmetro (<code>def girar(graus, velocidade=40)</code>), porque o nome do parâmetro já
+  diz o que ele é;</li>
+<li>texto repetido: <code>print('-' * 40)</code>.</li>
+</ul>
+<p><strong>Onde ficam as constantes.</strong> Elas ficam no topo do arquivo que as usa. As que mais de um arquivo
+usa ficam num <code>constantes.py</code>, importado como <code>import constantes as c</code> e usado como
+<code>c.TAMANHO_LADRILHO_MM</code>. Constante de calibração (contagens por mm, descontos dos sensores,
+limiares de cor) fica sempre no <code>constantes.py</code> ou no topo do <code>robo.py</code>.</p>
+<h3><span class="codigo">N2</span>Valor fixo tem o nome em MAIÚSCULAS</h3>
+<p><code>velocidade = 50</code> no topo do arquivo, que nunca muda, é uma constante: escreva <code>VELOCIDADE = 50</code>.</p>
+<h3><span class="codigo">N3</span>Constante não muda durante o programa</h3>
+<p>Se o valor muda (<code>global VELOCIDADE</code> e depois <code>VELOCIDADE = 30</code>, ou <code>c.KP = 2</code>), ele não é
+constante. Use uma variável em minúsculas, de preferência dentro de um objeto (<code>self.velocidade</code>).</p>
+<h3><span class="codigo aviso">N6</span>Constante não nasce dentro de função (aviso)</h3>
+<p><code>KP = 3</code> dentro de uma função esconde o ajuste. Suba para o topo do arquivo.</p>
+<h2>3. Nomes</h2>
+<h3><span class="codigo aviso">N4</span>Cada tipo de nome tem o seu jeito de escrever (aviso)</h3>
+<table>
+<thead>
+<tr>
+<th>o quê</th>
+<th>como</th>
+<th>exemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>função, método, variável, parâmetro</td>
+<td><code>snake_case</code></td>
+<td><code>tem_parede_frente</code>, <code>andar_mm</code>, <code>distancia_frente</code></td>
+</tr>
+<tr>
+<td>classe</td>
+<td><code>PascalCase</code></td>
+<td><code>SensorChao</code>, <code>Navegacao</code></td>
+</tr>
+<tr>
+<td>constante</td>
+<td><code>MAIUSCULAS</code></td>
+<td><code>VELOCIDADE_NORMAL</code>, <code>TAMANHO_LADRILHO_MM</code></td>
+</tr>
+<tr>
+<td>arquivo</td>
+<td>minúsculas com <code>_</code></td>
+<td><code>navegacao.py</code>, <code>sensor_chao.py</code></td>
+</tr>
+</tbody>
+</table>
+<p>Nomes em <strong>português</strong> e sem acento. Função faz algo, então o nome é um verbo: <code>girar_graus</code>,
+<code>ler_cor</code>. Pergunta que devolve verdadeiro ou falso começa com <code>tem_</code>, <code>esta_</code> ou <code>eh_</code>:
+<code>tem_parede_esquerda()</code>, <code>esta_na_rampa()</code>.</p>
+<h3><span class="codigo aviso">N5</span>Nome diz o que guarda (aviso)</h3>
+<p>Nada de <code>a</code>, <code>aa</code>, <code>temp</code>, <code>v2</code>. Nomes curtos aceitos: <code>i</code>, <code>j</code>, <code>k</code>, <code>n</code> (contadores), <code>x</code>, <code>y</code>,
+<code>z</code>, <code>dx</code>, <code>dy</code> (coordenadas), <code>r</code>, <code>g</code>, <code>b</code> (cor), <code>ve</code>, <code>vd</code> (velocidade da esquerda e da
+direita), <code>e</code> (o erro do <code>except</code>), <code>kp</code>, <code>ki</code>, <code>kd</code>, <code>ir</code>, <code>id</code>, <code>ok</code>.</p>
+<h2>4. Funções</h2>
+<h3><span class="codigo aviso">F1</span>Função curta: no máximo 50 linhas (aviso)</h3>
+<p>Uma função faz <strong>uma</strong> coisa. Passou de 50 linhas, ela está fazendo várias: separe em funções
+menores com nomes que digam cada passo. Assim a função de cima vira uma lista de passos legível.</p>
+<h3><span class="codigo">F2</span>Lista ou dicionário não é valor padrão de parâmetro</h3>
+<p><code>def anota(x, lista=[])</code> usa <strong>a mesma</strong> lista em todas as chamadas: o que uma chamada guarda
+aparece na outra. Use <code>lista=None</code> e, dentro, <code>if lista is None: lista = []</code>.</p>
+<h2>5. Erros</h2>
+<h3><span class="codigo">E1</span>Nada de <code>except:</code> sem tipo</h3>
+<p>O <code>except:</code> sozinho pega até o <strong>Ctrl+C</strong>: o programa não para mais e o robô sai andando. Use o
+erro que você espera (<code>except OSError:</code>, <code>except ValueError:</code>) ou, no mínimo,
+<code>except Exception as e:</code>.</p>
+<h3><span class="codigo aviso">E2</span>Erro não fica escondido (aviso)</h3>
+<p><code>except ...: pass</code> engole o erro, e o robô falha calado. Pelo menos mostre o erro:</p>
+<div class="hl"><pre><span></span><code><span class="k">except</span> <span class="ne">OSError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s1">&#39;VL53 da frente não respondeu:&#39;</span><span class="p">,</span> <span class="n">e</span><span class="p">)</span>
+</code></pre></div>
+
+<h2>6. Organização</h2>
+<h3><span class="codigo">I1</span>Nada de <code>from modulo import *</code></h3>
+<p>Importe só o que usa (<code>from libs.placaMariola import PlacaMariola</code>) ou o módulo inteiro (<code>import constantes
+as c</code>). Com <code>*</code> não dá para saber de onde veio cada nome.</p>
+<h3><span class="codigo aviso">G1</span>Evite <code>global</code> (aviso)</h3>
+<p>O que o programa precisa lembrar fica num objeto (<code>self.relogio</code>, <code>self.mapa</code>), como no <code>robo.py</code> e
+no <code>navegacao.py</code> dos exemplos.</p>
+<h3><span class="codigo aviso">M1</span>Nada de código comentado (aviso)</h3>
+<p>Linha de código desligada com <code>#</code> vira lixo que ninguém tem coragem de apagar. Apague: o <strong>git</strong>
+guarda a versão antiga (<code>git log -p arquivo.py</code>). Exemplo de uso dentro de um comentário que
+explica algo pode ficar.</p>
+<h3><span class="codigo">S1</span>O arquivo compila</h3>
+<p>Inclui não deixar marcadores de conflito do git (<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>) depois de um merge.</p>
+<hr />
+<h2>7. Regras que o verificador não confere</h2>
+<p>O Claude confere estas regras lendo o commit.</p>
+<ul>
+<li><strong>R1. Toda espera tem tempo máximo.</strong> Laço que espera um sensor ou uma manobra tem um limite de
+  tempo (<code>while not chegou() and relogio.tempo() &lt; TEMPO_MAXIMO_S</code>). Nenhum estado pode prender o
+  robô para sempre (módulo 13).</li>
+<li><strong>R2. Laço de controle sem <code>print</code> a cada volta</strong> e sem <code>sleep</code> longo: o <code>print</code> atrasa o laço
+  (em especial com a saída num arquivo, como no menu do robô).</li>
+<li><strong>R3. Só o <code>robo.py</code> importa as libs do Mariola</strong>, e ninguém muda os arquivos de <code>libs/</code>. As
+  portas e os endereços ficam em constantes (<code>Portas.SERIAL1</code>), nunca <code>/dev/ttyUSB0</code>.</li>
+<li><strong>R4. Caminho de arquivo a partir da pasta do programa</strong> (<code>os.path.dirname(__file__)</code>): o menu do
+  robô roda com outra pasta atual (módulo 13.5).</li>
+<li><strong>R5. O <code>main.py</code> do commit é o de competição.</strong> Teste fica em outro arquivo (<code>teste_giro.py</code>),
+  não no <code>main.py</code> com a linha da estratégia comentada.</li>
+<li><strong>R6. Commit limpo:</strong> mensagem que diz o que mudou (e o resultado no simulador ou no robô); nada
+  de <code>__pycache__/</code>, <code>.pyc</code>, <code>checkpoint.json</code> ou fotos de teste no commit (use um <code>.gitignore</code>).</li>
+</ul>
+<h2>Exceção a uma regra</h2>
+<p>Às vezes a exceção é legítima: o número de um registrador num datasheet, um nome que vem de outra
+biblioteca. Ponha no fim da linha <code># padrao: ok</code> seguido do código da regra <strong>e do motivo</strong>:</p>
+<div class="hl"><pre><span></span><code><span class="n">escreve</span><span class="p">(</span><span class="mh">0x8A</span><span class="p">,</span> <span class="mh">0x29</span><span class="p">)</span>   <span class="c1"># padrao: ok N1 (registrador e endereço do datasheet do VL53)</span>
+</code></pre></div>
+
+<p>Sem o código da regra, a linha fica fora de todas. Use pouco: quem lê o commit vai perguntar o
+motivo.</p>
+<h2>Antes de cada commit (opcional, automático)</h2>
+<p>Para o git conferir sozinho a cada commit, crie o arquivo <code>.git/hooks/pre-commit</code> (sem extensão) na
+pasta do repositório da equipe, com:</p>
+<div class="hl"><pre><span></span><code><span class="ch">#!/bin/sh</span>
+python<span class="w"> </span>confere_padrao.py<span class="w"> </span>.<span class="w"> </span>--so-erros
+</code></pre></div>
+
+<p>Com erro, o commit não acontece e a lista aparece. Para passar mesmo assim (numa emergência na
+competição): <code>git commit --no-verify</code>.</p></body></html>
