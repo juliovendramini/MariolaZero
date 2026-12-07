@@ -58,6 +58,9 @@ def main():
                     help='(sem janela) grava neste arquivo .jsonl, a cada 50 ms, o que o robô fez e o que '
                          'o programa leu e mandou (formato em sim/registro.py)')
     ap.add_argument('--editor', action='store_true', help='abre direto no editor de mapas')
+    ap.add_argument('--nivel', type=int, choices=[1, 2], default=None,
+                    help='nível da área de resgate (OBR): 1 = triângulos de 5 mm, o robô sobe neles; '
+                         '2 = paredes de 6 cm (padrão; a RoboCupJunior). Sem a opção, vale o do mapa')
     ap.add_argument('--grava-camera', default=None, metavar='PASTA',
                     help='grava os quadros que o programa lê da câmera de linha em PASTA/imagens e a máscara '
                          'de classes (0 fundo, 1 linha, 2 verde, 3 vermelho, 4 prata, 255 ignorar) em '
@@ -77,6 +80,12 @@ def main():
     cfg = carregar_cfg(robo)
     cfg['_arquivo'] = os.path.abspath(robo)
     mapa = Mapa.carregar(a.mapa) if a.mapa and os.path.exists(a.mapa) else Mapa()
+    if a.nivel is not None:
+        if mapa.zona:
+            mapa.zona['nivel'] = a.nivel
+            mapa.aplica_zona()
+        else:
+            print('aviso: o mapa não tem área de resgate: --nivel não muda nada')
     programa = a.programa if a.programa and os.path.exists(a.programa) else None
     if a.programa and not programa:
         print(f'aviso: programa {a.programa} não encontrado')

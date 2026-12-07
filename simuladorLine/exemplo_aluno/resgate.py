@@ -7,7 +7,8 @@ Com câmera e garra (robô 4x4):
      na caçamba: vivas no lado esquerdo, a morta no direito;
   3. procura o triângulo verde, chega de frente, vira e encosta de ré (o TCS de trás confirma),
      solta o lado esquerdo; depois o vermelho com o lado direito (a morta só vale depois das
-     duas vivas);
+     duas vivas). No nível 1 da OBR o triângulo é uma placa de 5 mm no chão, sem parede: quando o
+     sensor de linha chega na cor dela, o robô vira, sobe de ré na placa, solta e sai de cima;
   4. sai: segue a parede pela direita até achar um vão; se embaixo tiver fita preta é a saída.
 
 Só com o sensor de linha (robô de esteira): entra e vai direto para o passo 4.
@@ -30,7 +31,8 @@ except ImportError:          # robô sem câmera
     Visao = None
 
 PRETO = 50
-PRATA_C = 165        # claridade C do TCS: branco ~127, prata ~200 (os LEDs de 5 mm fazem o prata brilhar)
+TCS_PRETO = 30       # claridade C do TCS abaixo disso = preto de verdade (preto ~5, branco ~127)
+PRATA_C = 165       # claridade C do TCS: branco ~127, prata ~200 (os LEDs de 5 mm fazem o prata brilhar)
 IR_PRATA = (50, 120)  # no prata o IR lê ~80, MENOS que no branco. Fora disso não é prata:
                       # abaixo = tem linha preta embaixo; acima = sensor perto do chão (lombada)
 
@@ -63,6 +65,11 @@ VEL = 32
 DIST_PAREDE = 60     # mm do VL53 da direita até a parede seguida
 FRENTE_PAREDE = 60   # mm do VL53 da frente: vira no canto (o robô ainda gira sem raspar)
 TEMPO_MAXIMO_AREA = 240.0    # s: depois disso desiste das vítimas e procura a saída
+# nível 1 da OBR (triângulo = placa de 5 mm no chão): quanto subir de ré na placa antes de soltar
+# e quanto andar para sair de cima dela (a placa tem 21 cm da borda até o canto)
+RE_NA_PLACA = 120
+SAI_DA_PLACA = 350
+FOLGA_PLACA = 100    # mm: VL53 da frente além da distância da câmera até o triângulo = não tem parede
 
 
 def mostra(txt):
@@ -94,7 +101,15 @@ class AreaResgate:
 
     def preto_largo(self, ir=None):
         ir = ir or self.r.reflexao()
-        return sum(v < PRETO for v in ir) >= 3
+        if sum(v < PRETO for v in ir) < 3:
+            return False
+        # no nível 1 da OBR o robô passa por cima da placa de 5 mm do triângulo: com as rodas de trás
+        # nela, ele inclina, o sensor de linha sobe e o branco lê pela metade (IR ~47, TCS ~65), o
+        # que parece preto. Só é a fita preta se pelo menos 2 TCS leem escuro de verdade (preto ~5).
+        # Eles ficam 9 mm atrás do IR; a fita tem 25 mm, então logo depois os dois estão em cima dela.
+        if self.r.cor is None:
+            return True
+        return sum(self.r.cor.le_rgbc(k)[3] < TCS_PRETO for k in (1, 2, 3)) >= 2
 
     def vl(self, nome):
         """Leitura nova de um VL53 (as leituras do robo.py são de ~36 ms atrás)."""
@@ -114,6 +129,17 @@ class AreaResgate:
             return 'verde'
         if r > 1.8 * g and r > 1.8 * b:
             return 'vermelho'
+        return None
+
+    def cor_piso(self):
+        """'verde' ou 'vermelho' se pelo menos 2 TCS do sensor de linha veem a cor (a placa do
+        triângulo do nível 1 da OBR), senão None."""
+        if self.r.cor is None:
+            return None
+        cs = self.r.cores()
+        for cor in ('verde', 'vermelho'):
+            if cs.count(cor) >= 2:
+                return cor
         return None
 
     def tempo_esgotado(self):
@@ -289,6 +315,14 @@ class AreaResgate:
                 r.gira_para(diag + (90 if lado_mm > 0 else -90))
                 r.anda_mm(abs(lado_mm), vel=30)
                 r.gira_para(diag)
+            if self.placa_no_chao(cor):
+                # nível 1 da OBR: sem parede, só a placa colorida de 5 mm no chão
+                if self.vai_ate_a_placa(cor):
+                    self.solta_na_placa(cor, lado)
+                    return
+                mostra(f'não achou a placa {cor}: tentando de novo')
+                r.anda_mm(-250, vel=35)
+                continue
             self.vl('frente')
             r.anda_mm(500, vel=30, para_se=lambda: r.frente_mm() < 150 or r.para_choque())
             # vira de costas e encosta de ré até o TCS de trás ver a cor
@@ -310,6 +344,38 @@ class AreaResgate:
             self.vivas_entregues += n
         self.guardadas[lado] = []
         r.anda_mm(200, vel=35)
+
+    def placa_no_chao(self, cor):
+        """Triângulo do nível 1 da OBR? A câmera mede a distância até a borda do triângulo; no nível
+        2 o VL53 da frente vê a parede de 6 cm mais ou menos na mesma distância. Se ele mede bem mais
+        longe (a parede da sala, atrás da placa), não tem parede: é a placa de 5 mm no chão."""
+        ts = [x for x in self.visao.triangulos() if x.cor == cor]
+        if not ts:
+            return False
+        return self.vl('frente') > ts[0].distancia + FOLGA_PLACA
+
+    def vai_ate_a_placa(self, cor):
+        """Anda até o sensor de linha ver a cor da placa. True se chegou nela."""
+        r = self.r
+        self.vl('frente')
+        r.anda_mm(700, vel=25, tempo_max=8.0,
+                  para_se=lambda: self.cor_piso() == cor or r.frente_mm() < 60 or r.para_choque())
+        return self.cor_piso() == cor
+
+    def solta_na_placa(self, cor, lado):
+        """Nível 1 da OBR: a frente do robô está na borda da placa do triângulo. Vira de costas,
+        sobe de ré na placa (a caçamba solta atrás do robô), solta e sai de cima dela: a vítima só
+        vale depois que o robô sai do triângulo."""
+        r = self.r
+        mostra(f'triângulo {cor} de nível 1 (placa no chão): soltando em cima dela')
+        r.gira(180)
+        r.anda_mm(-RE_NA_PLACA, vel=22, tempo_max=4.0)
+        n = len(self.guardadas[lado])
+        r.garra.solta(lado, tempo=0.6 + 0.3 * n)
+        if cor == 'verde':
+            self.vivas_entregues += n
+        self.guardadas[lado] = []
+        r.anda_mm(SAI_DA_PLACA, vel=35)
 
     # ------------------------------------------------------------------ saída
     def alinhado(self, direcao):

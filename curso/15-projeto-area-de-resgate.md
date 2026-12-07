@@ -21,6 +21,10 @@ python simulador.py --mapa mapas/curso_area.json
   **vermelho** para a morta.
 * Cada vítima no triângulo certo multiplica a pontuação por 1,4 (perdendo 0,05 por LoP no trecho,
   mínimo 1,25). **A morta só vale depois das duas vivas.**
+* **Na OBR** a sala pode ter 3 × 3 ou 3 × 4 ladrilhos, e o triângulo muda com o nível: no **nível 2**
+  é o de cima (barreira de 6 cm, centro oco); no **nível 1** é uma **placa colorida de 5 mm** em que
+  o robô sobe, e a vítima vale quando o robô sai de cima dela sem a vítima. No simulador: botão
+  **Área: nível** (ou `--nivel 1`), a pista `mapas/resgate_nivel1.json` e os desafios L14 e L15.
 
 ## 15.2 Dois robôs, duas estratégias
 
@@ -106,11 +110,26 @@ procura o triângulo (câmera, cor)  →  vai até ~50 cm dele
 * Vivas primeiro. A morta só se as duas vivas foram entregues (senão, ela não vale e ainda ocupa
   tempo).
 
+**Nível 1 da OBR (placa de 5 mm, sem parede).** Não tem parede para o TCS de trás ver. O exemplo
+descobre isso sozinho: a câmera dá a distância até o triângulo; se o VL53 da frente mede **bem mais
+longe** que isso (ele vê a parede da sala, atrás da placa), não tem parede (`placa_no_chao()`). Aí:
+
+```
+anda até 2 TCS do sensor de linha verem a cor da placa  →  gira 180°
+  → sobe de ré ~12 cm na placa  →  abre a porta  →  anda ~35 cm para sair de cima dela
+```
+
+A vítima só vale depois que o robô sai da placa.
+
 ## 15.7 Sair
 
 O robô **segue a parede pela direita** (VL53 direito a 6 cm, módulo 7), virando nos cantos (VL53 da
 frente), até achar um **vão**. Se embaixo do vão há **fita preta**, é a saída: atravessa e volta a
 seguir a linha. Se é **prata**, é a entrada: passa reto.
+
+"Fita preta" quer dizer IR escuro **e** pelo menos 2 TCS lendo preto de verdade (claridade C < 30;
+o preto lê ~5). Só o IR engana: no nível 1, com as rodas de trás em cima da placa, o robô inclina, o
+sensor de linha sobe e o branco lê pela metade (IR ~47), como se fosse preto.
 
 Armadilhas resolvidas no exemplo:
 * depois de girar, a primeira leitura do VL53 é velha (de antes do giro): `renova()`;

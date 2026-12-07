@@ -78,6 +78,7 @@ python simulador.py                                        # robô 4x4, mapa de 
 python simulador.py --robo robo_esteira.json               # robô de esteira
 python simulador.py --mapa mapas/completo.json             # rampas, ponte, gangorra, obstáculo...
 python simulador.py --mapa mapas/resgate.json              # linha + área de resgate
+python simulador.py --mapa mapas/resgate_nivel1.json       # área do nível 1 da OBR, sala 3 x 3
 python simulador.py --programa CAMINHO/DO/main.py          # programa da equipe
 python simulador.py --editor                               # abre direto no editor de mapas
 python simulador.py --programa exemplo_pacoca/exemplo_pacoca.ino   # brick Paçoca (motor amarelo)
@@ -89,7 +90,8 @@ python simulador.py --mapa mapas/completo.json --sem-janela --velocidade 2
 
 Opções: `--semente N` (ruído dos sensores; padrão 1, `-1` sorteia a cada rodada),
 `--semente-bolinhas N` (as vítimas em lugares sorteados por N, mesmo num mapa com as vítimas fixas: é o
-número que o botão **Jogar bolinhas** mostra), `--lop botao|reiniciar`,
+número que o botão **Jogar bolinhas** mostra), `--nivel 1|2` (nível da área de resgate, da OBR: 1 =
+triângulos de 5 mm em que o robô sobe; sem a opção vale o do mapa, e mapa sem nível é o 2), `--lop botao|reiniciar`,
 `--tempo 480`, `--tempo-real` (modo antigo do relógio, veja abaixo), `--resultado arq.json` (sem
 janela: grava o placar em JSON), `--registro arq.jsonl` (sem janela: grava a cada 50 ms o que o robô
 fez e o que o programa leu e mandou; formato em `sim/registro.py`; no
@@ -113,7 +115,7 @@ engana. O `avalia.py` roda o programa em várias sementes, sem janela, mostra um
 rodada, a média e a pior, e confere a meta do desafio.
 
 ```bash
-python avalia.py --lista                                        # os desafios (L01 a L13)
+python avalia.py --lista                                        # os desafios (L01 a L15)
 python avalia.py --desafio L04 --programa CAMINHO/DO/main.py    # roda o desafio e confere a meta
 python avalia.py --programa CAMINHO/DO/main.py --mapa mapas/completo.json --sementes 1-6
 python avalia.py --programa CAMINHO/DO/main.py --surpresa medio --mapas 6   # 6 pistas sorteadas
@@ -171,12 +173,13 @@ como no robô.
 | **▶ Iniciar rodada** (F5) | zera o placar, põe o robô no início, inicia o programa e o cronômetro de 8 min |
 | **■ Parar** | manda `KeyboardInterrupt` para o programa e encerra a rodada |
 | **↺ Nova rodada** | para tudo, volta o robô ao início, obstáculos e gangorras voltam ao lugar |
-| **LoP** (L) | falta de progresso: o robô volta ao último checkpoint, virado para a chegada |
+| **LoP** (L) | falta de progresso: o robô volta ao último checkpoint, virado para a chegada e com o sensor de linha em cima da linha (num checkpoint em curva, na entrada do ladrilho) |
 | **LoP: reinicia prog. / só botão** | num LoP, desliga e liga o programa ou só aperta o botão de início |
 | **Botão do robô** (B), **Auto-botão** | aperta o botão de início (P3); o auto-botão aperta 1,5 s depois que o programa sobe |
 | **Robô: 4x4 / esteira / Paçoca** | troca o robô (os `robo_*.json` da pasta). Robô do Paçoca roda `.ino`; os do Mariola, `.py`: ao trocar, o programa troca junto (o último usado com aquele brick ou o exemplo) |
 | **Programa: pasta/arquivo (trocar)** | escolhe outro programa sem fechar o simulador (`.py` nos robôs do Mariola, `.ino` no Paçoca): para o que está rodando, volta à rodada nova e o próximo ▶ Iniciar já roda o escolhido |
 | **Caminho (P)** | mostra o número de cada passo do caminho esperado, como no editor oficial |
+| **Área: nível 1 / 2** | troca o nível da área de resgate do mapa aberto (OBR): nível 1 = triângulos de 5 mm em que o robô sobe; nível 2 = paredes de 6 cm. Para o programa e volta à rodada nova. Para gravar no mapa, troque no editor e salve |
 | **Jogar bolinhas** (J) | sorteia lugares novos para as vítimas (e as marcas falsas) na área de resgate e volta à rodada nova. Os lugares valem nas rodadas seguintes, até jogar de novo ou abrir outro mapa. Só com a rodada parada. O aviso mostra o número para repetir os mesmos lugares (`--semente-bolinhas N`) |
 | **Pausar** (espaço) / **Vel.** (1–5) | pausa ou muda a velocidade (0,25x a 4x). O resultado é o mesmo em qualquer velocidade |
 | arrastar o robô / Q, E / roda do mouse | reposiciona o robô (com o programa parado) |
@@ -225,7 +228,8 @@ editor do rcj.cloud), com os caminhos, gaps e interseções de cada um. Mais tr�
 | **Obstáculo** | põe em cima da linha mais perto do clique (na área de resgate, onde clicou), do último tamanho escolhido, com o lado maior da base ao longo da linha; botão direito tira; Shift+clique: solto/fixo; roda do mouse gira; **Shift+roda troca o tamanho** do mais perto pelos tamanhos prontos (mínimo da OBR 3 x 5 x 15 cm, padrão 6 x 6 x 15, garrafa PET 600 ml 6,5 x 6,5 x 22, caixa de leite 1 L 6,3 x 9,5 x 19,5, tijolo maciço em pé 5 x 10 x 20, máximo da OBR 10 x 12 x 25); **Ctrl+roda** muda só a altura (15 a 25 cm). Cada obstáculo guarda o seu tamanho: a mesma pista pode ter vários |
 | **Detritos** | +1/−1 palito solto no ladrilho; na área de resgate, põe o palito onde clicou e o botão direito tira o mais perto |
 | **Camada ± ** | ladrilhos de ponte ficam na camada 1 (por cima de um ladrilho da camada 0) |
-| **Área resgate** | clique põe a área (4 x 3 ladrilhos) com o canto de cima à esquerda na célula. Roda do mouse: 4x3 / 3x4. Shift+clique dentro: põe/tira um obstáculo. Botão direito dentro: tira a área |
+| **Área resgate** | clique põe a área (4 x 3 ladrilhos) com o canto de cima à esquerda na célula. Roda do mouse: 4x3 / 3x4 / **3x3** (a OBR aceita 3 x 3 e 3 x 4; a entrada, a saída e os triângulos ficam onde dá). Shift+clique dentro: põe/tira um obstáculo. Botão direito dentro: tira a área |
+| **Área: nível** (botão) | troca o nível da área (vale também fora do editor, para treinar no mapa aberto): **nível 1** = triângulo de placa colorida com a barreira de 5 mm, o robô sobe nele; **nível 2** = paredes de 6 cm e centro oco (a da RoboCupJunior). Vai para o mapa como `"nivel"` na `zona_resgate`; sem ele, nível 2. Pela linha de comando: `--nivel 1` |
 | **Entrada/saída** | clique perto de uma parede da área: entrada (fita prata). Botão direito: saída (fita preta) |
 | **Triângulos** | clique perto de um canto: triângulo verde. Botão direito: vermelho |
 
@@ -627,7 +631,18 @@ Exemplo dessas montagens: o robô de uma equipe em `professor/` (privado).
   resistência ao rolamento e com o centro de massa deslocado (fazem curva), batem nas paredes e são
   empurradas pelo robô. Uma vítima não sobe a parede de 6 cm do triângulo: só entra caindo de cima.
   Os VL53 têm `altura`: o feixe só vê o que é mais alto que ele (um VL53 a 5 cm vê a parede e o
-  triângulo, mas não as vítimas).
+  triângulo, mas não as vítimas). A sala pode ser 3 x 3 (90 x 90 cm, regra da OBR) em vez de 4 x 3.
+* **Nível 1 da OBR** (`"nivel": 1` na área, botão **Área: nível** ou `--nivel 1`; manual OBR 2026,
+  p. 40): o triângulo é uma placa verde/vermelha de 5 mm, sem as paredes de 6 cm. O robô sobe nela
+  (as rodas sobem os 5 mm), o sensor de linha, os TCS de baixo e a câmera de linha veem o verde/vermelho,
+  e a vítima é deixada em cima da placa (as bolinhas passam a borda; no simulador a placa não as
+  segura). O TCS de trás, o VL53 e a câmera do resgate não têm mais a parede do triângulo para ver
+  (a câmera ainda acha o triângulo pela borda colorida). O `exemplo_aluno/resgate.py` reconhece o
+  nível sozinho: se o VL53 da frente mede bem mais longe que a câmera até o triângulo, não tem parede;
+  aí ele anda até o sensor de linha ver a cor, vira, sobe de ré na placa, solta e sai de cima. Cuidado
+  que vale no robô de verdade: com as rodas de trás na placa o robô inclina, o sensor de linha sobe e
+  o branco lê pela metade (parece preto no IR); a saída só vale com os TCS lendo preto de verdade.
+  Pista de treino: `mapas/resgate_nivel1.json` (sala 3 x 3); desafios L14 e L15.
 
 ## Juiz (regra 2026)
 
@@ -643,7 +658,8 @@ Exemplo dessas montagens: o robô de uma equipe em `professor/` (privado).
 * Ajustes em `juiz` no `robo_*.json`: `tempo_fora_do_caminho_s`, `lop_sem_progresso_s` (LoP
   se ficar N s sem avançar; 0 = desligado), `pula_checkpoint_apos_3_tentativas`.
 * **Área de resgate** (5.6.6 a 5.6.12): vítima inteira dentro do triângulo certo e sem o robô
-  encostar nela = resgatada (o juiz tira do campo). Viva no verde x1,4; a morta no vermelho x1,4
+  encostar nela = resgatada (o juiz tira do campo); no nível 1, só depois que o robô sai de cima da
+  placa do triângulo ("perder o contato com ela e sair da área sem a vítima"). Viva no verde x1,4; a morta no vermelho x1,4
   **só se as duas vivas já foram resgatadas** (antes disso ela fica lá e não vale). Cada termo perde
   0,05 por LoP no trecho entre os checkpoints que contêm a área, sem ficar abaixo de 1,25.
   Pontuação final = (linha + bônus de saída) x multiplicador. A área não conta como ladrilho nos
@@ -651,7 +667,11 @@ Exemplo dessas montagens: o robô de uma equipe em `professor/` (privado).
 * **LoP na área** (5.5.6): vítimas que estavam com o robô (garra e caçamba) ficam no chão onde ele
   estava; se o LoP foi depois de sair da área, elas são espalhadas pela área. As do chão não mudam.
 
-O LoP volta o robô ao último checkpoint. O modo **reinicia prog.** desliga e liga o programa, como
+O LoP volta o robô ao último checkpoint, virado para o lado em que o caminho segue (para a chegada),
+no centro do ladrilho. Se ali o meio do sensor de linha não fica em cima da linha (checkpoint numa
+curva, ziguezague ou ladrilho desenhado), ele começa na **entrada** do ladrilho, virado para dentro e
+com o sensor 3 cm para dentro da borda, em cima de onde a linha cruza a borda (a traseira fica no
+ladrilho de antes). No robô da câmera vale o meio da imagem. O modo **reinicia prog.** desliga e liga o programa, como
 desligar o robô. Arquivos listados em `arquivos_rodada` são apagados a cada "Nova rodada".
 
 ---
@@ -844,10 +864,10 @@ ladrilhos/          os 82 ladrilhos oficiais (1 mm por pixel) + ladrilhos.json
 ladrilhos_proprios/ ladrilhos próprios (imagem + proprios.json; ferramentas/LADRILHO_PROPRIO.md)
 fake_hw/            serial, smbus2, gpiod, firmware das placas, relógio virtual, camera.py (cv2.VideoCapture)
 libs_mariola/       cópia das libs do Mariola (reserva)
-mapas/              treino.json, completo.json e resgate.json
+mapas/              treino.json, completo.json, resgate.json e resgate_nivel1.json (OBR nível 1, sala 3 x 3)
 exemplo_aluno/      programa de exemplo
 avalia.py           roda o programa em várias sementes e confere a meta dos desafios
-desafios/           desafios.json (a trilha L01-L13) e os mapas dos desafios
+desafios/           desafios.json (a trilha L01-L15; L14 e L15 = área do nível 1 da OBR) e os mapas dos desafios
 resultados/         (criada pelo avalia.py) relatórios, logs e pistas surpresa
 ferramentas/        importa_ladrilhos.py (refaz os ladrilhos a partir do rcj-rescue-cms), gera_mapas.py,
                     gera_desafios.py, pista_surpresa.py (gerador de pistas sorteadas),

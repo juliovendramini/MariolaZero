@@ -139,8 +139,36 @@ def curso_area():
     return m
 
 
+def resgate_nivel1():
+    """Pista de treino do nível 1 da OBR: sala 3 x 3 (90 x 90 cm) com os triângulos de placa de 5 mm
+    (o robô sobe neles). Lombada e gap antes, entrada no meio da parede de baixo, saída à direita."""
+    m = Mapa(7, 6, 'resgate_nivel1')
+    L = [
+        (0, 5, 'tile-0', 0), (1, 5, 'tile-0', 0), (2, 5, 'tile-20', 0),
+        (3, 5, 'tile-6', 90), (3, 4, 'tile-0', 90),
+        (5, 1, 'tile-0', 0), (6, 1, 'tile-6', 0), (6, 2, 'tile-0', 90), (6, 3, 'chegada', 180),
+    ]
+    for x, y, t, r in L:
+        m.coloca(x, y, 0, t, r)
+    m.inicio = (0, 5, 0)
+    m.inicio_dir = 'L'
+    m.lad(1, 5)['lombadas'] = [{'pos': 0.5, 'eixo': 'LO'}]
+    for k in ((3, 4), (5, 1)):
+        m.lad(*k)['checkpoint'] = True
+    m.coloca_zona(2, 1, 3, 3)
+    m.zona['nivel'] = 1
+    m.zona['entrada'] = {'lado': 'S', 'i': 1}
+    m.zona['saida'] = {'lado': 'L', 'i': 0}
+    m.zona['verde'] = 'NO'
+    m.zona['vermelho'] = 'SE'
+    m.aplica_zona()
+    preenche(m)
+    m.mudou()
+    return m
+
+
 if __name__ == '__main__':
-    for f in (treino, completo, resgate, curso_pista, curso_area):
+    for f in (treino, completo, resgate, curso_pista, curso_area, resgate_nivel1):
         m = f()
         print(m.nome, len(m.passos()), m.erro_caminho(), m.validar())
         m.salvar(os.path.join(RAIZ, 'mapas', m.nome + '.json'))

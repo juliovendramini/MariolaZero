@@ -62,8 +62,9 @@ FERRAMENTAS = [
     ('detritos', 'Detritos', 'Clique: +1 palito solto no ladrilho (na área de resgate, onde clicou). '
                              'Botão direito: -1 (na área, o mais perto).'),
     ('area', 'Área resgate', 'Clique: põe a área de resgate (4 x 3 ladrilhos) com o canto de cima à esquerda '
-                             'na célula. Roda do mouse: 4x3 / 3x4. Shift+clique dentro: põe/tira um obstáculo. '
-                             'Botão direito dentro: tira a área.'),
+                             'na célula. Roda do mouse: 4x3 / 3x4 / 3x3. Shift+clique dentro: põe/tira um '
+                             'obstáculo. Botão direito dentro: tira a área. O botão "Área: nível" troca o '
+                             'triângulo: nível 1 = placa de 5 mm em que o robô sobe; nível 2 = paredes de 6 cm.'),
     ('aberturas', 'Entrada/saída', 'Clique perto de uma parede da área: entrada (fita prata) ali. '
                                    'Botão direito: saída (fita preta). A linha precisa chegar/sair por elas.'),
     ('triangulos', 'Triângulos', 'Clique perto de um canto da área: triângulo verde ali. Botão direito: '
@@ -164,7 +165,8 @@ class Interface:
              Botao('', self._velocidade)],
             [Botao('', self._modo_lop),
              Botao('', self._auto_botao),
-             Botao('', self._troca_robo)],
+             Botao('', self._troca_robo),
+             Botao('', self._nivel_area)],
             [Botao('Editar mapa', lambda: self._muda_modo('editar')),
              Botao('Abrir mapa', self._abrir),
              Botao('Caminho (P)', self._alterna_caminho, ligado=lambda: self.mostrar_caminho),
@@ -184,7 +186,8 @@ class Interface:
              Botao('−Lin cima', lambda: self._redim(0, -1, 0, -1)), Botao('−Lin baixo', lambda: self._redim(0, -1))],
             [Botao('Novo', self._novo), Botao('Abrir', self._abrir), Botao('Salvar', self._salvar),
              Botao('Salvar como', lambda: self._salvar(True))],
-            [Botao('Preencher branco', self._preenche), Botao('Voltar a simular', lambda: self._muda_modo('simular'))],
+            [Botao('Preencher branco', self._preenche), Botao('', self._nivel_area),
+             Botao('Voltar a simular', lambda: self._muda_modo('simular'))],
         ]
 
     def _iniciar(self):
@@ -217,6 +220,26 @@ class Interface:
             return
         self.trilha = []
         self._aviso(f'bolinhas em lugares novos (para repetir: --semente-bolinhas {sem})')
+
+    def _nivel_area(self):
+        """Troca o nível da área de resgate (1: triângulo de 5 mm, o robô sobe; 2: paredes de 6 cm)."""
+        m = self.sim.mundo.mapa
+        if not m.zona:
+            self._aviso('o mapa não tem área de resgate')
+            return
+        simulando = self.modo == 'simular'
+        if simulando:
+            self.sim.parar_programa()
+        with self.sim.mundo.lock:
+            m.zona['nivel'] = 1 if m.nivel_zona() == 2 else 2
+            m.aplica_zona()
+        if simulando:
+            self._aplica_mapa()
+        self.sujo = True
+        if m.nivel_zona() == 1:
+            self._aviso('nível 1: triângulos de 5 mm, o robô sobe e deixa a vítima em cima')
+        else:
+            self._aviso('nível 2: triângulos com paredes de 6 cm (centro oco)')
 
     def _pausa(self):
         self.sim.set_pausa(not self.sim.pausado)
@@ -536,8 +559,14 @@ class Interface:
         """Paredes, triângulos e marcas da área de resgate (parte fixa)."""
         e = self.esc
         z = m.zona
+        baixo = m.triangulo_baixo()
         for nome, cor in (('verde', (0, 166, 81)), ('vermelho', (200, 20, 20))):
             tri = [self.T(*p) for p in m.triangulo(z[nome])]
+            if baixo:
+                # nível 1: a placa já está no piso (textura da área); só a borda da barreira de 5 mm
+                escura = tuple(c // 2 for c in cor)
+                pygame.draw.line(sup, escura, tri[1], tri[2], max(2, int(4 * e)))
+                continue
             ov = pygame.Surface(sup.get_size(), pygame.SRCALPHA)
             pygame.draw.polygon(ov, cor + (70,), tri)
             sup.blit(ov, (0, 0))
@@ -552,7 +581,7 @@ class Interface:
             for p in (a, b):
                 pygame.draw.circle(sup, cor_p, (int(p[0]), int(p[1])), max(1, (lp - 2) // 2))
         X0, Y0, X1, Y1 = m.retangulo_zona()
-        tt = self.f12.render('ÁREA DE RESGATE', True, (150, 150, 160))
+        tt = self.f12.render(f'ÁREA DE RESGATE (NÍVEL {m.nivel_zona()})', True, (150, 150, 160))
         cx, cy = self.T((X0 + X1) / 2, (Y0 + Y1) / 2)
         sup.blit(tt, (cx - tt.get_width() / 2, cy - tt.get_height() / 2))
         if ed:
@@ -903,6 +932,9 @@ class Interface:
                     b.texto = 'LoP: reinicia prog.' if self.sim.modo_lop == 'reiniciar' else 'LoP: só botão'
                 elif b.acao == self._auto_botao:
                     b.texto = 'Auto-botão: ' + ('sim' if self.sim.auto_botao else 'não')
+                elif b.acao == self._nivel_area:
+                    mz = self.sim.mundo.mapa
+                    b.texto = f'Área: nível {mz.nivel_zona()}' if mz.zona else 'Área: sem'
                 elif b.acao == self._troca_robo:
                     b.texto = 'Robô: ' + str(self.sim.cfg.get('nome', '?')).split(' ')[0]
                 elif b.acao == self._escolhe_programa:
@@ -1407,14 +1439,19 @@ class Interface:
     def _roda_editor(self, pos, d):
         m = self.sim.mundo.mapa
         if self.ferramenta == 'area' and m.zona:
+            # 4x3 > 3x4 > 3x3 (regra da OBR: 3 x 3 ou 3 x 4 ladrilhos); pula o que não cabe
             z = m.zona
-            larg, alt = z['alt'], z['larg']
-            if z['x'] + larg > m.largura or z['y'] + alt > m.altura:
-                self._aviso('girada a área não cabe aqui')
-                return
-            m.coloca_zona(z['x'], z['y'], larg, alt)
-            m.mudou()
-            self.sujo = True
+            tams = list(M.TAMANHOS_ZONA)
+            i = tams.index((z['larg'], z['alt'])) if (z['larg'], z['alt']) in tams else -1
+            for k in range(1, len(tams) + 1):
+                larg, alt = tams[(i + (k if d > 0 else -k)) % len(tams)]
+                if (larg, alt) == (z['larg'], z['alt']):
+                    continue
+                if m.muda_tamanho_zona(larg, alt):
+                    self._aviso(f'área de {larg} x {alt} ladrilhos')
+                    self.sujo = True
+                    return
+            self._aviso('a área não cabe aqui em outro tamanho: aumente o mapa')
             return
         if self.ferramenta == 'obstaculo':
             c, t, X, Y = self._lad_editor(pos)

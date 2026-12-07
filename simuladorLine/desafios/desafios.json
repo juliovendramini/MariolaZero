@@ -161,5 +161,29 @@
   "tempo": 480,
   "meta": {"rodada": "chegou and lop <= 2", "minimo": 5},
   "meta_texto": "5 de 6 pistas parando na chegada, com no máximo 2 LoP"
+ },
+ "L14": {
+  "nivel": "Nível 3: área de resgate",
+  "titulo": "Nível 1 da OBR: uma vítima viva",
+  "descricao": "A área do L09 com os triângulos do nível 1 da OBR: uma placa colorida de 5 mm, sem parede, em que o robô sobe. Deixar uma vítima viva em cima da placa verde e sair de cima dela.",
+  "modulos": "9, 10, 15",
+  "robo": "robo_4x4.json",
+  "mapa": "desafios/mapas/L14_area_nivel1.json",
+  "sementes": "1-6",
+  "tempo": 480,
+  "meta": {"rodada": "vivas >= 1", "minimo": 5},
+  "meta_texto": "5 de 6 rodadas com pelo menos uma vítima viva resgatada"
+ },
+ "L15": {
+  "nivel": "Nível 3: área de resgate",
+  "titulo": "Nível 1 da OBR: sala 3 x 3",
+  "descricao": "Pista com lombada e gap até uma sala de 3 x 3 ladrilhos com os triângulos do nível 1 da OBR. As duas vivas no verde, depois a morta no vermelho, e sair até a chegada.",
+  "modulos": "15",
+  "robo": "robo_4x4.json",
+  "mapa": "desafios/mapas/L15_resgate_nivel1.json",
+  "sementes": "1-6",
+  "tempo": 480,
+  "meta": {"rodada": "vivas == 2 and mortas == 1 and chegou", "minimo": 5},
+  "meta_texto": "5 de 6 rodadas com as 3 vítimas resgatadas e parando na chegada"
  }
 }

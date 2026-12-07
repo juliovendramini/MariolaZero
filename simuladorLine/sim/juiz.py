@@ -8,7 +8,8 @@ Pontuação (seção de pontuação da regra 2026 e cálculo do rcj-rescue-cms):
 * chegada: parar mais de 5 s no ladrilho de chegada -> bônus de saída 60 - 5 x LoP
   (mínimo 0) + os ladrilhos desde o último checkpoint.
 
-Falta de progresso (LoP): o robô volta ao último checkpoint, virado para a chegada. Depois de 3
+Falta de progresso (LoP): o robô volta ao último checkpoint, virado para a chegada, com o sensor de
+linha em cima da linha (Mundo.pose_inicio: centro do ladrilho ou, numa curva, a entrada). Depois de 3
 tentativas sem chegar ao próximo checkpoint, ele pode ir para o próximo.
 
 Área de resgate (5.6.6 a 5.6.12): cada vítima viva no triângulo verde x1,4; a morta no vermelho

@@ -82,13 +82,20 @@ ABERTURA = 250.0            # vão na parede na entrada/saída (= comprimento da
 FITA_LARG, FITA_COMP = 25.0, 250.0
 PAREDE_ALTURA = 100.0       # regra: pelo menos 10 cm
 PAREDE_ESPESSURA = 25.0     # parede de 25 mm, por dentro (a área é medida por fora); fitas faceadas nela
-TRIANGULO_ALTURA = 60.0     # regra: paredes de 6 cm
+TRIANGULO_ALTURA = 60.0     # regra: paredes de 6 cm (nível 2)
 ESPESSURA_TRIANGULO = 10.0  # parede do triângulo (não está na regra; medir a do seu campo)
+# Nível 1 (manual OBR 2026, p. 40): o triângulo é uma placa colorida inteira com uma barreira de 5 mm
+# na entrada (a hipotenusa); o robô sobe nela e deixa a vítima em cima. Nível 2: barreira de 6 cm e
+# centro oco (as paredes de cima). A regra da RoboCupJunior é a do nível 2.
+TRIANGULO_ALTURA_N1 = 5.0
+NIVEIS = (1, 2)
+# tamanhos da sala (larg x alt, em ladrilhos): a roda do mouse da ferramenta Área passa por eles
+TAMANHOS_ZONA = ((4, 3), (3, 4), (3, 3))
 
 
 def nova_zona(x, y, larg=4, alt=3):
-    """Área de resgate de larg x alt células (120 x 90 cm = 4 x 3 ladrilhos)."""
-    return {'x': x, 'y': y, 'larg': larg, 'alt': alt,
+    """Área de resgate de larg x alt células (120 x 90 cm = 4 x 3 ladrilhos; 3 x 3 também vale)."""
+    return {'x': x, 'y': y, 'larg': larg, 'alt': alt, 'nivel': 2,
             'entrada': {'lado': 'O', 'i': alt - 1}, 'saida': {'lado': 'L', 'i': 0},
             'verde': 'NO', 'vermelho': 'SE',
             # obstáculos: [{'u', 'v'} em mm a partir do canto sudoeste da área + campos de
@@ -657,6 +664,31 @@ class Mapa:
         L = LADO_TRIANGULO
         return [(x, y), (x + d1[0] * L, y + d1[1] * L), (x + d2[0] * L, y + d2[1] * L)]
 
+    def nivel_zona(self):
+        """Nível da área de resgate (1 ou 2; o 2 é o padrão e o dos mapas antigos)."""
+        n = int((self.zona or {}).get('nivel', 2) or 2)
+        return n if n in NIVEIS else 2
+
+    def triangulo_baixo(self):
+        """Nível 1: o triângulo é uma placa de 5 mm em que o robô sobe (sem paredes de 6 cm)."""
+        return bool(self.zona) and self.nivel_zona() == 1
+
+    def em_triangulo(self, xs, ys, canto, folga=0.0):
+        """Máscara (numpy) dos pontos dentro do triângulo do canto."""
+        (cx, cy), d1, d2 = self.canto(canto)
+        a = (xs - cx) * d1[0] + (ys - cy) * d1[1]
+        b = (xs - cx) * d2[0] + (ys - cy) * d2[1]
+        return (a >= -folga) & (b >= -folga) & (a + b <= LADO_TRIANGULO + folga)
+
+    def altura_triangulos(self, pts):
+        """Altura a somar ao piso em cada ponto (N x 2): a placa de 5 mm dos triângulos do nível 1."""
+        out = np.zeros(len(pts))
+        if not self.triangulo_baixo() or not len(pts):
+            return out
+        for c in (self.zona['verde'], self.zona['vermelho']):
+            out[self.em_triangulo(pts[:, 0], pts[:, 1], c)] = TRIANGULO_ALTURA_N1
+        return out
+
     def abertura_mundo(self, ab):
         """Centro do vão (no mundo) e direção que aponta para fora da área."""
         X0, Y0, X1, Y1 = self.retangulo_zona()
@@ -715,6 +747,13 @@ class Mapa:
                 a[m0:m1, 0:f] = mat
             else:
                 a[m0:m1, TAM - f:TAM] = mat
+        if self.triangulo_baixo():
+            # nível 1: a placa do triângulo é o chão (verde/vermelho para o sensor e a câmera)
+            X0, Y0 = self.origem(cx, cy)
+            col, lin = np.meshgrid(np.arange(TAM) + 0.5, np.arange(TAM) + 0.5)
+            xs, ys = X0 + col, Y0 + TAM - lin
+            for cor, mat in (('verde', LT.M_VERDE), ('vermelho', LT.M_VERMELHO)):
+                a[self.em_triangulo(xs, ys, z[cor])] = mat
         return a
 
     def aplica_zona(self):
@@ -743,7 +782,7 @@ class Mapa:
     def coloca_zona(self, x, y, larg=4, alt=3):
         z = nova_zona(x, y, larg, alt)
         if self.zona:   # mantém o que dá da área anterior
-            for k in ('cor_parede', 'falsas', 'vitimas', 'obstaculos', 'detritos'):
+            for k in ('cor_parede', 'falsas', 'vitimas', 'obstaculos', 'detritos', 'nivel'):
                 z[k] = self.zona.get(k, z[k])
             # obstáculos e palitos que ficariam fora da área nova saem
             dentro = lambda p: 40 <= p['u'] <= larg * TAM - 40 and 40 <= p['v'] <= alt * TAM - 40  # noqa: E731
@@ -803,6 +842,33 @@ class Mapa:
             out.append([cx - L * math.cos(a), cy - L * math.sin(a), cx + L * math.cos(a), cy + L * math.sin(a)])
         return out
 
+    def muda_tamanho_zona(self, larg, alt):
+        """Muda o tamanho da área no mesmo lugar, mantendo entrada, saída e triângulos quando dá
+        (entrada/saída além da parede nova vão para a última posição; triângulo que cair no canto da
+        entrada/saída vai para um canto livre). False se não couber no mapa."""
+        z = self.zona
+        if z['x'] + larg > self.largura or z['y'] + alt > self.altura:
+            return False
+        velho = {k: z[k] for k in ('entrada', 'saida', 'verde', 'vermelho')}
+        self.coloca_zona(z['x'], z['y'], larg, alt)
+        z = self.zona
+        for k in ('entrada', 'saida'):
+            ab = dict(velho[k])
+            ab['i'] = max(0, min(self.n_lado(ab['lado']) - 1, int(ab['i'])))
+            z[k] = ab
+        if (z['entrada']['lado'], z['entrada']['i']) == (z['saida']['lado'], z['saida']['i']):
+            z['saida'] = nova_zona(0, 0, larg, alt)['saida']
+        z['verde'], z['vermelho'] = velho['verde'], velho['vermelho']
+        proib = self.cantos_proibidos()
+        for cor in ('verde', 'vermelho'):
+            outra = z['vermelho' if cor == 'verde' else 'verde']
+            if z[cor] in proib:
+                livres = [c for c in CANTOS if c not in proib and c != outra]
+                if livres:
+                    z[cor] = livres[0]
+        self.aplica_zona()
+        return True
+
     def remove_zona(self):
         self.zona = None
         self.aplica_zona()
@@ -829,6 +895,13 @@ class Mapa:
             av.append('A entrada e a saída da área estão no mesmo lugar.')
         if z['verde'] == z['vermelho']:
             av.append('Os dois triângulos estão no mesmo canto.')
+        if (z['larg'], z['alt']) not in TAMANHOS_ZONA:
+            av.append(f"Área de {z['larg']} x {z['alt']} ladrilhos (a regra da OBR é 3 x 3 ou 3 x 4).")
+        if z.get('nivel', 2) not in NIVEIS:
+            av.append(f"Nível da área {z.get('nivel')!r} não existe (1 ou 2); vale o 2.")
+        for ab in ('entrada', 'saida'):
+            if not 0 <= int(z[ab]['i']) < self.n_lado(z[ab]['lado']):
+                av.append(f'A {ab} da área está fora da parede (tamanho da área mudou?).')
         proib = self.cantos_proibidos()
         for cor in ('verde', 'vermelho'):
             if z[cor] in proib:

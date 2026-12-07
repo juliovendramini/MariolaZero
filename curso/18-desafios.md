@@ -75,6 +75,8 @@ Como ler a tabela:
 | L08 | Só sair: entrar na área, achar a saída e terminar | esteira | 6 de 6 parando na chegada | 7, 15 |
 | L09 | Uma vítima viva no triângulo verde | 4x4 | 5 de 6 com pelo menos 1 viva | 9, 10, 15 |
 | L10 | As três vítimas, na ordem certa, e sair | 4x4 | 5 de 6 com 2 vivas + 1 morta, parando na chegada | 15 |
+| L14 | Nível 1 da OBR: uma vítima viva na placa verde (triângulo de 5 mm, sem parede) | 4x4 | 5 de 6 com pelo menos 1 viva | 9, 10, 15 |
+| L15 | Nível 1 da OBR: sala 3 x 3, as três vítimas e sair | 4x4 | 5 de 6 com 2 vivas + 1 morta, parando na chegada | 15 |
 | **Nível 4** | **pista surpresa** | | | |
 | L11 | Pista surpresa fácil (6 pistas sorteadas) | 4x4 | 6 de 6 sem LoP, parando na chegada | 14 |
 | L12 | Pista surpresa média | 4x4 | 4 de 6 chegando, no máximo 1 LoP | 14 |
@@ -203,6 +205,8 @@ exemplo não vale).
 | L08 | `exemplo_aluno` (esteira) | cumpre: 6 de 6 |
 | L09 | `exemplo_aluno` | cumpre: 6 de 6 com pelo menos 1 viva |
 | L10 | `exemplo_aluno` | cumpre no limite: 5 de 6 (na semente 4 só resgata 1 viva) |
+| L14 | `exemplo_aluno` | cumpre: 6 de 6 com pelo menos 1 viva |
+| L15 | `exemplo_aluno` | cumpre no limite: 5 de 6 (na semente 3 não resgata nenhuma) |
 | L11 | `exemplo_aluno` | cumpre: 6 de 6 sem LoP |
 | L12 | `exemplo_aluno` | cumpre no limite: 4 de 6 |
 | L13 | `exemplo_aluno` | **não cumpre**: 2 de 6 (quatro pistas sem terminar ou com LoPs demais: o exemplo se perde nas curvas fechadas desenhadas e, em duas pistas, não reencontra a linha depois de contornar o obstáculo) |

@@ -3,6 +3,8 @@
 * Área: paredes de 10 cm com o vão da entrada e da saída, triângulos (pontos de evacuação)
   com paredes de 6 cm, obstáculos e detritos (palitos) opcionais, 2 vítimas vivas (prata) + 1 morta
   (preta) que rolam. Os palitos da área entram nos detritos do Mundo (mesma física dos da pista).
+  Nível 1 da OBR (zona['nivel'] = 1): o triângulo é uma placa de 5 mm no piso (mapa.py/fisica.py), sem
+  paredes; a vítima vale quando o robô sai de cima da placa.
 * Servos "inteligentes" (placaControleServo.ino unificado) no mesmo barramento das placas de
   motor: protocolo de 6 bytes, broadcast, troca de ID, calibração do tempo de trava, trava
   (1 s parado = motor desliga 2 s), 5 s sem comando = motor desliga, 10 s = placa reinicia.
@@ -348,6 +350,7 @@ class AreaResgate:
         self.formas = []             # formas estáticas (paredes, triângulos)
         self.obsts = []              # obstáculos da área (zona['obstaculos'])
         self.triangulos = {}
+        self.nivel = 2
         self.falsas = []
         self.space = None
         self.rng = random.Random(1)
@@ -392,10 +395,13 @@ class AreaResgate:
         for (x1, y1, x2, y2) in m.paredes_zona():
             self._segmento(space, (x1, y1), (x2, y2), M.PAREDE_ESPESSURA / 2, M.PAREDE_ALTURA, cor, 'parede')
         self.triangulos = {}
+        self.nivel = m.nivel_zona()
         e = M.ESPESSURA_TRIANGULO
         for nome in ('verde', 'vermelho'):
             tri = m.triangulo(z[nome])
             self.triangulos[nome] = tri
+            if self.nivel == 1:
+                continue        # placa de 5 mm: está no piso (mapa/física), sem parede para bater
             c, a, b = tri
             # hipotenusa (a parede que importa) e os catetos encostados nas paredes da área
             self._segmento(space, a, b, e / 2, M.TRIANGULO_ALTURA, CORES[nome], 'triangulo', nome)
@@ -574,15 +580,36 @@ class AreaResgate:
     def bolas_no_chao(self):
         return [b for b in self.bolas if b['estado'] == 'chao']
 
+    def _robo_no_triangulo(self, tri):
+        """Nível 1: alguma parte do robô (o retângulo do corpo) em cima da placa do triângulo?"""
+        c, a, b = tri
+        cont = [tuple(p) for p in self.w.contorno_robo()]
+        if any(_ponto_no_triangulo(p, tri) for p in cont):
+            return True
+        if _ponto_no_triangulo(tuple(self.w.corpo.position), tri):
+            return True
+        # robô maior que a placa por cima de um canto dela: algum vértice dentro do robô
+        lados = list(zip(cont, cont[1:] + cont[:1]))
+        for v in (c, a, b):
+            if all((q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0]) >= 0 for p, q in lados) or \
+                    all((q[0] - p[0]) * (v[1] - p[1]) - (q[1] - p[1]) * (v[0] - p[0]) <= 0 for p, q in lados):
+                return True
+        return False
+
     def _confere_resgate(self, bola, t):
-        """Vítima inteira dentro de um triângulo e sem o robô encostar: o juiz tira do campo."""
+        """Vítima inteira dentro de um triângulo e sem o robô encostar: o juiz tira do campo. No nível 1
+        o robô sobe na placa: a vítima só vale depois que ele sai de cima dela (regra: "perder o contato
+        com ela e sair da área sem a vítima")."""
         p = tuple(bola['corpo'].position)
+        borda = (0.0 if self.nivel == 1 else M.ESPESSURA_TRIANGULO / 2) + RAIO_BOLA - 1
         for nome, tri in self.triangulos.items():
             c, a, b = tri
-            if not _ponto_no_triangulo(p, tri) or _dist_reta(p, a, b) < M.ESPESSURA_TRIANGULO / 2 + RAIO_BOLA - 1:
+            if not _ponto_no_triangulo(p, tri) or _dist_reta(p, a, b) < borda:
                 continue
             if any(q.shape is self.w.forma or getattr(q.shape, 'garra', False)
                    for q in self.space.shape_query(bola['forma'])):
+                return
+            if self.nivel == 1 and self._robo_no_triangulo(tri):
                 return
             if bola.get('no_triangulo') == nome:
                 return                      # já foi avaliada e ficou lá (triângulo errado etc.)
@@ -1140,7 +1167,8 @@ class Mecanismo:
             return
         destino = (p.x, p.y)
         e = M.ESPESSURA_TRIANGULO
-        for tri in area.triangulos.values():
+        # nível 1: não tem parede para a bolinha cair em cima (a placa de 5 mm não a desvia)
+        for tri in (area.triangulos.values() if area.nivel != 1 else ()):
             c, a, b = tri
             dentro = _ponto_no_triangulo(destino, tri)
             dist = _dist_reta(destino, a, b)

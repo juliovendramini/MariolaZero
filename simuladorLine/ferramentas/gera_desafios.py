@@ -128,9 +128,19 @@ def copia(origem, destino):
     shutil.copy(os.path.join(RAIZ, 'mapas', origem), os.path.join(PASTA, destino))
 
 
+def l14_area_nivel1():
+    """A área do L09 (curso_area: o robô começa perto da entrada) com os triângulos do nível 1 da OBR
+    (placa de 5 mm em que o robô sobe)."""
+    m = Mapa.carregar(os.path.join(RAIZ, 'mapas', 'curso_area.json'))
+    m.nome = 'L14_area_nivel1'
+    m.zona['nivel'] = 1
+    m.aplica_zona()
+    return m
+
+
 if __name__ == '__main__':
     os.makedirs(PASTA, exist_ok=True)
-    for f in (l02_curvas, l04_verde, l05_gap_obstaculo, l06_terreno):
+    for f in (l02_curvas, l04_verde, l05_gap_obstaculo, l06_terreno, l14_area_nivel1):
         m = f()
         av = m.validar()
         print(m.nome, len(m.passos()), m.erro_caminho() or 'ok', av)
@@ -139,3 +149,4 @@ if __name__ == '__main__':
     copia('completo.json', 'L07_completo.json')
     copia('resgate.json', 'L08_resgate.json')
     copia('curso_area.json', 'L09_area.json')
+    copia('resgate_nivel1.json', 'L15_resgate_nivel1.json')

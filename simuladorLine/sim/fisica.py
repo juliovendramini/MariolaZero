@@ -21,7 +21,7 @@ from . import firmware as FW
 from . import ladrilhos as LT
 from . import resgate as RG
 from . import vl53l7 as L7
-from .ladrilhos import TAM
+from .ladrilhos import OPOSTA, TAM
 
 G = 9810.0  # mm/s²
 CAT_OBST = 0b0001
@@ -534,7 +534,75 @@ class Mundo:
             x, y = m.mundo(t, u, LT.TAM - v)
         if info.get('rumo'):
             saida = LT.gira_dir(info['rumo'], t['rot'])
-        return x, y, math.radians(LT.ANGULO[saida]), t
+        a = math.radians(LT.ANGULO[saida])
+        entrada = p.get('entrada') if p else None
+        if (idx_caminho and p and not p.get('zona') and not info.get('ponto') and entrada in LT.ANGULO
+                and not self._na_linha(x, y, a, t)):
+            # volta de LoP num ladrilho em que o centro não fica na linha (curva, ziguezague...): o
+            # robô começa na entrada do ladrilho, virado para dentro dele, com o meio do sensor de
+            # linha em cima de onde a linha cruza a borda (nos oficiais, o meio da borda)
+            pose = self._pose_na_entrada(t, entrada)
+            if pose is not None:
+                return pose[0], pose[1], pose[2], t
+        return x, y, a, t
+
+    ENTRA_NA_LINHA_MM = 30.0     # sensor de linha a 3 cm da borda de entrada do ladrilho, na volta do LoP
+
+    def _pose_na_entrada(self, t, entrada):
+        """(x, y, ângulo) com o robô virado para dentro do ladrilho pela borda 'entrada' e o meio do
+        sensor de linha ENTRA_NA_LINHA_MM para dentro, em cima da linha. None se não achar a linha."""
+        m = self.mapa
+        ae = math.radians(LT.ANGULO[entrada])
+        an = math.radians(LT.ANGULO[OPOSTA[entrada]])
+        ux, uy = math.cos(an), math.sin(an)          # para dentro do ladrilho
+        vx, vy = -uy, ux                             # ao longo da borda
+        cx, cy = m.centro(t['x'], t['y'])
+        ex, ey = cx + math.cos(ae) * TAM / 2, cy + math.sin(ae) * TAM / 2
+        d = self.ENTRA_NA_LINHA_MM
+        ss = np.arange(-140.0, 140.1, 2.0)
+        pts = np.stack([ex + ux * d + vx * ss, ey + uy * d + vy * ss], axis=1)
+        preto = self._materiais_em(pts, t) == LT.M_PRETO
+        if not preto.any():
+            return None
+        # trecho preto mais perto do meio da borda: o meio dele
+        k = np.nonzero(preto)[0]
+        trechos = np.split(k, np.nonzero(np.diff(k) > 1)[0] + 1)
+        tr = min(trechos, key=lambda q: abs(ss[q].mean()))
+        s = float(ss[tr].mean())
+        rec = d - self._x_ref_linha()
+        nx, ny = ex + vx * s + ux * rec, ey + vy * s + uy * rec
+        return (nx, ny, an) if self._na_linha(nx, ny, an, t) else None
+
+    def _materiais_em(self, pts, t):
+        """materiais() escolhendo a camada pela altura do ladrilho t (não pela do robô agora)."""
+        h0 = self.h_centro
+        try:
+            m = self.mapa
+            c = pts.mean(axis=0)
+            self.h_centro = m.elevacao(t, c[0], c[1], self.angs.get(m.chave(t)))
+            return self.materiais(pts)
+        finally:
+            self.h_centro = h0
+
+    def _x_ref_linha(self):
+        """x (mm, à frente do centro) de quem vê a linha: a fileira de IR ou o meio da câmera."""
+        if self.sensor is not None:
+            return self.sensor.ir[0][0]
+        cam = self.cfg.get('camera_linha') or {}
+        return float(cam.get('x', 0.0))
+
+    def _na_linha(self, x, y, ang, t=None):
+        """Com o robô em (x, y, ang), o meio do sensor de linha (ou da imagem da câmera) está em
+        cima da linha preta? t = ladrilho (para a camada certa: ponte, rampa)."""
+        if self.sensor is not None:
+            locs = [p for p in self.sensor.ir if abs(p[1]) <= 12.0]
+        else:
+            xr = self._x_ref_linha()
+            locs = [(xr, dy) for dy in (-10.0, -5.0, 0.0, 5.0, 10.0)]
+        c, s = math.cos(ang), math.sin(ang)
+        pts = np.array([[x + lx * c - ly * s, y + lx * s + ly * c] for lx, ly in locs])
+        mats = self._materiais_em(pts, t) if t is not None else self.materiais(pts)
+        return bool((mats == LT.M_PRETO).any())
 
     def vai_para_inicio(self, idx_caminho=0):
         x, y, a, t = self.pose_inicio(idx_caminho=idx_caminho)
@@ -776,6 +844,8 @@ class Mundo:
             e0 = m.elevacao(t, px, py, a)
             gx, gy = m.gradiente(t, a)
             out[sel] = e0 + gx * (pts[sel, 0] - px) + gy * (pts[sel, 1] - py)
+        if m.triangulo_baixo():
+            out += m.altura_triangulos(pts)      # nível 1: a placa de 5 mm dos triângulos
         if relevos is None:
             relevos = self._relevos()
         if relevos:
