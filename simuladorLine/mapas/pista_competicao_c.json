@@ -2,128 +2,144 @@
  "formato": "simuladorLine/1",
  "regra": "RoboCupJunior Rescue Line 2026",
  "nome": "pista_competicao_c",
- "_comentario": "Pista da competição, foto do Julio de 27/11/2026 (mesa comprida: tabuleiro 4 x 4 com a plataforma, tabuleiro 2 x 4, área 3 x 4 no meio, tabuleiro 3 x 4 com os blocos de madeira e a fita vermelha). ESQUEMÁTICA: calibrada pelas emendas do chão da área (a caixa da área passa uns 11 cm para trás da mesa e a lente deforma as pontas), ladrilhos oficiais escolhidos pela forma e pelas ligações, sem o casamento automático. Verdes olhados de perto na foto: SE nos dois cruzamentos do fundo, SO no T do tabuleiro do meio, NE no T da frente. Suposto: largada no cruzamento (1,0) indo para o sul (a linha chega na borda de trás da mesa ali; também chegam em (3,0) e (5,0)); o castelo (zigue-zague + bola) vira 4 ladrilhos; a plataforma grande = subida de 20 graus em (2,2), alto em (2,3)-(3,3) e descida em (3,2) (graus e altura: chute; embaixo dela não tem linha); a tábua pequena de (5,2) ficou reta (pode ser gangorra: conferir); o zigue-zague da linha em (2,0) virou uma curva simples; os gaps pequenos de (0,0) e da ponta leste de (3,0) ficaram de fora; (4,1) = cruzamento com gap; blocos de madeira = obstáculos com tamanho chutado (pequeno em pé em (10,1), grande deitado em (10,2)); discos laranja = checkpoints; área: entrada pelo oeste na fileira 0 (a linha encosta na parede do fundo à esquerda), saída pelo leste na fileira 3, triângulo verde no SO e vermelho no NE; palitos espalhados por toda a mesa: no simulador só dentro da área (40). Chegada: fita vermelha no fundo de (11,0). Medir no campo: altura e comprimento da plataforma, os blocos, a tábua de (5,2).",
  "largura": 12,
  "altura": 4,
  "inicio": [
-  1,
+  0,
   0,
   0
  ],
- "inicio_dir": "S",
+ "inicio_dir": null,
  "tempo": 480.0,
  "ladrilhos": [
   {
    "x": 0,
    "y": 0,
    "z": 0,
-   "tipo": "tile-12",
-   "rot": 270
+   "tipo": "tile-55",
+   "rot": 0,
+   "detritos": 1
   },
   {
    "x": 1,
    "y": 0,
    "z": 0,
    "tipo": "tile-30",
-   "rot": 90
+   "rot": 90,
+   "detritos": 9
   },
   {
    "x": 2,
    "y": 0,
    "z": 0,
-   "tipo": "tile-12",
-   "rot": 0
+   "tipo": "007",
+   "rot": 90,
+   "detritos": 8
   },
   {
    "x": 3,
    "y": 0,
    "z": 0,
-   "tipo": "tile-30",
-   "rot": 90
+   "tipo": "tile-31",
+   "rot": 180,
+   "detritos": 5
   },
   {
    "x": 4,
    "y": 0,
    "z": 0,
-   "tipo": "tile-41",
-   "rot": 180
+   "tipo": "tile-51",
+   "rot": 270,
+   "checkpoint": true,
+   "detritos": 6
   },
   {
    "x": 5,
    "y": 0,
    "z": 0,
    "tipo": "tile-35",
-   "rot": 0
+   "rot": 0,
+   "detritos": 6
   },
   {
    "x": 9,
    "y": 0,
    "z": 0,
-   "tipo": "tile-12",
-   "rot": 270
+   "tipo": "tile-24",
+   "rot": 270,
+   "detritos": 8
   },
   {
    "x": 10,
    "y": 0,
    "z": 0,
-   "tipo": "tile-12",
-   "rot": 0
+   "tipo": "tile-21",
+   "rot": 0,
+   "detritos": 6
   },
   {
    "x": 11,
    "y": 0,
    "z": 0,
    "tipo": "chegada",
-   "rot": 0
+   "rot": 0,
+   "detritos": 4
   },
   {
    "x": 0,
    "y": 1,
    "z": 0,
    "tipo": "tile-41",
-   "rot": 90
+   "rot": 90,
+   "detritos": 8
   },
   {
    "x": 1,
    "y": 1,
    "z": 0,
    "tipo": "tile-41",
-   "rot": 270
+   "rot": 270,
+   "detritos": 11
   },
   {
    "x": 2,
    "y": 1,
    "z": 0,
-   "tipo": "tile-2",
-   "rot": 90
+   "tipo": "025",
+   "rot": 270,
+   "detritos": 8
   },
   {
    "x": 3,
    "y": 1,
    "z": 0,
-   "tipo": "tile-41",
-   "rot": 90
+   "tipo": "tile-15",
+   "rot": 90,
+   "detritos": 8
   },
   {
    "x": 4,
    "y": 1,
    "z": 0,
    "tipo": "tile-19",
-   "rot": 0
+   "rot": 0,
+   "detritos": 10
   },
   {
    "x": 5,
    "y": 1,
    "z": 0,
    "tipo": "tile-15",
-   "rot": 270
+   "rot": 270,
+   "detritos": 5
   },
   {
    "x": 9,
    "y": 1,
    "z": 0,
-   "tipo": "tile-11_2",
-   "rot": 90
+   "tipo": "tile-11",
+   "rot": 270,
+   "detritos": 9
   },
   {
    "x": 10,
@@ -133,37 +149,41 @@
    "rot": 90,
    "obstaculos": [
     {
-     "larg": 50,
-     "comp": 100,
-     "altura": 200,
+     "larg": 60,
+     "comp": 60,
+     "altura": 150,
      "ang": 0,
      "fixo": false,
-     "massa_kg": 0.6,
+     "massa_kg": 1.5,
      "u": 150,
-     "v": 170
+     "v": 168
     }
-   ]
+   ],
+   "detritos": 8
   },
   {
    "x": 11,
    "y": 1,
    "z": 0,
-   "tipo": "tile-17",
-   "rot": 90
+   "tipo": "tile-18",
+   "rot": 270,
+   "detritos": 10
   },
   {
    "x": 0,
    "y": 2,
    "z": 0,
-   "tipo": "tile-1",
-   "rot": 90
+   "tipo": "tile-78",
+   "rot": 0,
+   "detritos": 11
   },
   {
    "x": 1,
    "y": 2,
    "z": 0,
-   "tipo": "tile-1",
-   "rot": 90
+   "tipo": "tile-78",
+   "rot": 180,
+   "detritos": 14
   },
   {
    "x": 2,
@@ -173,7 +193,7 @@
    "rot": 90,
    "rampa": {
     "sobe": "S",
-    "graus": 20
+    "graus": 25
    }
   },
   {
@@ -184,7 +204,7 @@
    "rot": 90,
    "rampa": {
     "sobe": "S",
-    "graus": 20
+    "graus": 25
    }
   },
   {
@@ -192,21 +212,27 @@
    "y": 2,
    "z": 0,
    "tipo": "tile-35",
-   "rot": 0
+   "rot": 0,
+   "detritos": 10
   },
   {
    "x": 5,
    "y": 2,
    "z": 0,
-   "tipo": "tile-0",
-   "rot": 90
+   "tipo": "gangorra",
+   "rot": 270,
+   "detritos": 8,
+   "gangorra": {
+    "graus": 15
+   }
   },
   {
    "x": 9,
    "y": 2,
    "z": 0,
    "tipo": "tile-8",
-   "rot": 90
+   "rot": 90,
+   "detritos": 11
   },
   {
    "x": 10,
@@ -216,30 +242,41 @@
    "rot": 90,
    "obstaculos": [
     {
-     "larg": 100,
-     "comp": 200,
-     "altura": 100,
+     "larg": 60,
+     "comp": 60,
+     "altura": 150,
      "ang": 0,
      "fixo": false,
      "massa_kg": 1.5,
      "u": 150,
-     "v": 150
+     "v": 32
     }
-   ]
+   ],
+   "detritos": 6
   },
   {
    "x": 11,
    "y": 2,
    "z": 0,
    "tipo": "tile-13",
-   "rot": 90
+   "rot": 90,
+   "lombadas": [
+    {
+     "u": 150,
+     "v": 105,
+     "ang": 30.0,
+     "comp": 200
+    }
+   ],
+   "detritos": 6
   },
   {
    "x": 0,
    "y": 3,
    "z": 0,
    "tipo": "tile-12",
-   "rot": 180
+   "rot": 180,
+   "detritos": 7
   },
   {
    "x": 1,
@@ -247,56 +284,62 @@
    "z": 0,
    "tipo": "tile-12",
    "rot": 90,
-   "checkpoint": true
+   "detritos": 10
   },
   {
    "x": 4,
    "y": 3,
    "z": 0,
    "tipo": "tile-15",
-   "rot": 90
+   "rot": 90,
+   "detritos": 9
   },
   {
    "x": 5,
    "y": 3,
    "z": 0,
-   "tipo": "tile-12",
-   "rot": 90
+   "tipo": "tile-6",
+   "rot": 90,
+   "detritos": 10
   },
   {
    "x": 9,
    "y": 3,
    "z": 0,
-   "tipo": "tile-12",
-   "rot": 90
+   "tipo": "tile-80",
+   "rot": 180,
+   "detritos": 9
   },
   {
    "x": 10,
    "y": 3,
    "z": 0,
-   "tipo": "tile-12",
-   "rot": 180
+   "tipo": "tile-21",
+   "rot": 180,
+   "detritos": 8
   },
   {
    "x": 11,
    "y": 3,
    "z": 0,
-   "tipo": "tile-12",
+   "tipo": "tile-5",
    "rot": 90,
-   "checkpoint": true
+   "checkpoint": true,
+   "detritos": 5
   },
   {
    "x": 2,
    "y": 3,
    "z": 1,
-   "tipo": "tile-12",
-   "rot": 180
+   "tipo": "tile-6",
+   "rot": 180,
+   "checkpoint": true
   },
   {
    "x": 3,
    "y": 3,
    "z": 1,
-   "tipo": "tile-12",
+   "tipo": "tile-6",
    "rot": 90
   }
  ],
@@ -315,6 +358,14 @@
   },
   "verde": "SO",
   "vermelho": "NE",
-  "detritos": 40
+  "obstaculos": [],
+  "detritos": 40,
+  "cor_parede": [
+   200,
+   200,
+   205
+  ],
+  "vitimas": null,
+  "falsas": 0
  }
 }
