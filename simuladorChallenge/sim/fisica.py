@@ -42,7 +42,7 @@ REFLETANCIA = {
 # Mancha que cada ponto do sensor de linha enxerga no chão: disco de 5 mm de raio, 19 amostras (centro,
 # 6 a 2,5 mm e 12 a 5 mm). Numa borda entre duas cores a leitura passa por 19 degraus; com a cruz de 5
 # pontos de antes pulava de 20% em 20%, e um limiar estreito (o alinhamento na borda verde/amarela da
-# equipe Challenger quer o canal R entre 43 e 57) nunca era atingido.
+# alinhamento do Bombertinho quer o canal R entre 43 e 57) nunca era atingido.
 PONTOS_MANCHA = ((0.0, 0.0),) + tuple(
     (round(r * math.cos(math.radians(a)), 3), round(r * math.sin(math.radians(a)), 3))
     for r, n in ((2.5, 6), (5.0, 12)) for a in range(0, 360, 360 // n))
@@ -654,7 +654,7 @@ class Robo:
         ang = b.angle + la
         amb = float(sc.get('ambiente', 0.03))
         ganho = float(sc.get('ganho', 1.0))
-        # o robo.json pode trocar, para todos os TCS ou só para este (cada sensor da equipe Challenger
+        # o robo.json pode trocar, para todos os TCS ou só para este (cada sensor do Bombertinho
         # tem o seu branco de referência)
         tabela = dict(REFLETANCIA)
         tabela.update(self.cfg.get('refletancia', {}))

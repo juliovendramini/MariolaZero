@@ -1,7 +1,7 @@
-"""Registro da volta (18/11/2026, para o robô tutor: tutor/PLANO.md).
+"""Registro da volta (18/11/2026).
 
 `simulador.py --sem-janela --registro arq.jsonl` grava, a cada 50 ms de tempo simulado e só com a
-rodada valendo, o que o robô fez e o que o programa leu e mandou. Quem lê é o tutor/resumo.py.
+rodada valendo, o que o robô fez e o que o programa leu e mandou, para outro programa analisar a volta depois.
 
 Só LÊ o estado do simulador: não sorteia nada (o ruído dos sensores tem geradores próprios e uma
 leitura a mais mudaria a rodada) e não muda nada. Mesma semente = mesmo registro.

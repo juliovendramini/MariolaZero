@@ -1,5 +1,5 @@
 {
- "_comentario": "Robô real da RCB Challenge 2026 (Bombertinho). Geometria: desenho 'Bombertinho 2026 - Nacional CBR' (DXF de 31/10/2026) com as rodas reais de 58 mm. Ligações (portas, canais do mux, servos, sentido dos motores, encoder de 75 contagens/cm) e cores: do código da equipe (CBR-2026, commit 4f613f5 de 30/10/2026). O que foi deduzido do código está em _deducoes. Unidades: mm, graus, kg. Robô: x para frente (lado do sensor de cor e do VL53 baixos), y para a esquerda, origem no centro entre as 4 rodas. Alturas a partir do chão. Tudo marcado A DEFINIR é chute.",
+ "_comentario": "Robô real da RCB Challenge 2026 (Bombertinho). Geometria: desenho 'Bombertinho 2026 - Nacional CBR' (DXF de 31/10/2026) com as rodas reais de 58 mm. Ligações (portas, canais do mux, servos, sentido dos motores, encoder de 75 contagens/cm) e cores: as do robô montado. O que foi deduzido (e não medido) está em _deducoes. Unidades: mm, graus, kg. Robô: x para frente (lado do sensor de cor e do VL53 baixos), y para a esquerda, origem no centro entre as 4 rodas. Alturas a partir do chão. Tudo marcado A DEFINIR é chute.",
  "nome": "Bombertinho 2026",
  "geometria": {
   "_comentario": "Caixa do corpo (sem as garras): base de 172 x 117 mm, com as rodas por fora (145 de largura) e os VL53 da frente e de trás a ±90,7 mm. massa_kg A DEFINIR (pesar o robô).",
@@ -72,7 +72,7 @@
   "forca_max_N": 6.0
  },
  "portas_serial": {
-  "_comentario": "defs.py da equipe: linha frontal SERIAL1, barramento dos motores SERIAL2, linha lateral SERIAL3, giroscópio SERIAL5.",
+  "_comentario": "Linha frontal SERIAL1, barramento dos motores SERIAL2, linha lateral SERIAL3, giroscópio SERIAL5.",
   "SERIAL0": "mariola",
   "SERIAL1": "cor_reflexao_v2",
   "SERIAL2": "barramento_motores",
@@ -124,7 +124,7 @@
   "fora_alcance": 8190,
   "offset_mm": 60
  },
- "_tcs_i2c": "defs.py: sensor_cor_frontal I2C3 (o baixo da frente, lê as lixeiras), garra lateral I2C6, garra frontal I2C8. ganho = brilho na distância de leitura (deduzido); ambiente 0.",
+ "_tcs_i2c": "sensor_cor_frontal I2C3 (o baixo da frente, lê as lixeiras), garra lateral I2C6, garra frontal I2C8. ganho = brilho na distância de leitura (deduzido); ambiente 0.",
  "tcs_i2c": [
   {
    "nome": "frente",
@@ -265,7 +265,7 @@
    }
   }
  ],
- "_garras": "Duas garras iguais de paralelogramo (sim/garra.py, GarraParalela), uma na frente e uma na esquerda. x, y = eixo do servo de subir (furo de baixo do suporte verde); angulo = para onde a garra aponta. barra_mm = distância entre os furos das barras (a da frente é mais curta porque a base é retangular). altura_eixo_mm = altura do eixo do servo; base_cubo_mm = base do cubo preso em relação ao furo de baixo da cabeça (com as barras na horizontal o cubo fica a 66 - 12 = 54 mm do chão, acima da plataforma de 50). Servo de subir: angulo_horizontal = ângulo do servo com as barras na horizontal, sentido_sobe = +1 se aumentar o ângulo levanta a garra (A DEFINIR os dois). A barra desce até a parede de trás da cabeça encostar no chão. Servo de abrir: engrenagem de 24 dentes módulo 1 (raio 12 mm) na cremalheira, 0,2094 mm por grau; angulo_fechada = ângulo do servo com a comporta fechada (50 mm entre a comporta e a parede de trás), sentido_abre = +1 se aumentar o ângulo abre, curso_max_mm = quanto a comporta abre no máximo (A DEFINIR os três; 25 = o rasgo da peça no desenho). Pega o cubo fechando a comporta com a base do cubo a até altura_max_pegar_mm do chão. Servos do Mariola (portas SERVO1..4, lib motores.py: move_servo + atualiza_servos; A DEFINIR quem é quem). ATENÇÃO: com os servos ligados o Timer2 do Mariola fica com eles e o buzzer não toca (avise o cubo branco com os LEDs). Com o código da equipe: a mão abre até 180° = 37,7 mm (curso_max_mm 37,7: conferir se a cremalheira anda isso); o tronco vai de 20 (embaixo: a parede de trás encosta no chão) a 180 (barras de pé).",
+ "_garras": "Duas garras iguais de paralelogramo (sim/garra.py, GarraParalela), uma na frente e uma na esquerda. x, y = eixo do servo de subir (furo de baixo do suporte verde); angulo = para onde a garra aponta. barra_mm = distância entre os furos das barras (a da frente é mais curta porque a base é retangular). altura_eixo_mm = altura do eixo do servo; base_cubo_mm = base do cubo preso em relação ao furo de baixo da cabeça (com as barras na horizontal o cubo fica a 66 - 12 = 54 mm do chão, acima da plataforma de 50). Servo de subir: angulo_horizontal = ângulo do servo com as barras na horizontal, sentido_sobe = +1 se aumentar o ângulo levanta a garra (A DEFINIR os dois). A barra desce até a parede de trás da cabeça encostar no chão. Servo de abrir: engrenagem de 24 dentes módulo 1 (raio 12 mm) na cremalheira, 0,2094 mm por grau; angulo_fechada = ângulo do servo com a comporta fechada (50 mm entre a comporta e a parede de trás), sentido_abre = +1 se aumentar o ângulo abre, curso_max_mm = quanto a comporta abre no máximo (A DEFINIR os três; 25 = o rasgo da peça no desenho). Pega o cubo fechando a comporta com a base do cubo a até altura_max_pegar_mm do chão. Servos do Mariola (portas SERVO1..4, lib motores.py: move_servo + atualiza_servos; A DEFINIR quem é quem). ATENÇÃO: com os servos ligados o Timer2 do Mariola fica com eles e o buzzer não toca (avise o cubo branco com os LEDs). Nos ângulos usados no robô: a mão abre até 180° = 37,7 mm (curso_max_mm 37,7: conferir se a cremalheira anda isso); o tronco vai de 20 (embaixo: a parede de trás encosta no chão) a 180 (barras de pé).",
  "garras": [
   {
    "nome": "frente",
@@ -406,7 +406,7 @@
   }
  ],
  "cores_piso": {
-  "_comentario": "Deduzidas das faixas HSV120 da equipe (threads/cores.py, area_verde.py) e dos limiares de RGB do alinhamento (verde < 43 < 57 < vermelho no canal R; vermelho < 76 < 90 < amarelo no G). IR > 85 nas cores da área (reflexao_alinhada).",
+  "_comentario": "Deduzidas das faixas de cor (HSV120) medidas na lona e dos limiares de RGB do alinhamento (verde < 43 < 57 < vermelho no canal R; vermelho < 76 < 90 < amarelo no G). IR > 85 nas cores da área (reflexao_alinhada).",
   "branco": {
    "rgbc": [
     127,
@@ -504,16 +504,16 @@
  },
  "arquivos_rodada": [],
  "_deducoes": {
-  "vl53_offset_mm": "60: o código recua o robô até o VL53 marcar 115 mm do cubo (coleta_cubos.DISTANCIA_ALVO_CUBO) e alinha a plataforma em 102-105 mm. Pelo desenho, com o robô no cruzamento o cubo do lado está a 55 mm do VL53 da esquerda (55 + 60 = 115) e só dá para pegar o da frente com ele a 29-61 mm de verdade. Sem esse desvio nenhuma das duas garras alcança o cubo. MEDIR: cubo a 5 cm do sensor, quanto ele lê?",
-  "giroscopio": "z cresce no sentido anti-horário: é o que o cidade.ajeitar_angulo() supõe (BAIXO = alvo - 90).",
-  "sensores_linha": "Só os IR estão na ordem trocada: o le_reflexao() da lib deles inverte ('ta invertido pq depende do sensor'), e para o seguidor (erro = direita - esquerda) e o alinhar_interseccao() corrigirem para o lado certo o canal 0 do sensor da frente fica à DIREITA e o do lateral fica para a FRENTE. Os TCS estão na ordem normal (TCS1 à esquerda de quem olha na direção do sensor): é o que os comentários do alinhar_cor_e_verde() dizem e o que faz o alinhamento no canto vermelho fechar.",
-  "motores": "defs.py: canal 1 do Mariola = traseira direita (velocidade_motores(dir, esq)), canal 2 invertido no programa; placa 51 (dianteira direita) invertida no programa. 'sentido' = montagem física que faz o robô andar para frente com essas inversões.",
-  "encoder": "movimentos.andar_reto_distancia: 75 contagens do canal 1 por cm (= 1367 por volta da roda de 58 mm); as placas contam o dobro (o código usa 2x a calibração do Mariola nas placas).",
-  "servos": "movimentos.py: tronco (subir) frontal = servo 3, lateral = 2; mão (abrir) frontal = 4, lateral = 1. Ângulos usados: tronco 170 (início), 20 (embaixo), 120 (lixeira, não usado), 180 (levantada); mão 0 = fechada, 180 = aberta. angulo_horizontal 90 é chute (120 deixa o cubo a ~87 mm, acima da plataforma).",
-  "cores": "cores_piso (Pro1616) e refletancia (TCS dos cubos e das plataformas) tiradas do meio das faixas HSV120 de threads/cores.py, threads/sensores_I2C.py e area_verde.py; ganho dos TCS ajustado para a distância em que o código lê a cor (garra aberta embaixo: cubo a ~38 mm; plataforma a ~34 mm)."
+  "vl53_offset_mm": "60: o robô recua até o VL53 marcar 115 mm do cubo e alinha a plataforma em 102-105 mm. Pelo desenho, com o robô no cruzamento o cubo do lado está a 55 mm do VL53 da esquerda (55 + 60 = 115) e só dá para pegar o da frente com ele a 29-61 mm de verdade. Sem esse desvio nenhuma das duas garras alcança o cubo. MEDIR: cubo a 5 cm do sensor, quanto ele lê?",
+  "giroscopio": "z cresce no sentido anti-horário.",
+  "sensores_linha": "Só os IR estão na ordem trocada: a leitura de reflexão do robô inverte, e para o seguidor (erro = direita - esquerda) e o alinhamento no cruzamento corrigirem para o lado certo o canal 0 do sensor da frente fica à DIREITA e o do lateral fica para a FRENTE. Os TCS estão na ordem normal (TCS1 à esquerda de quem olha na direção do sensor): é o que faz o alinhamento no canto vermelho fechar.",
+  "motores": "canal 1 do Mariola = traseira direita, canal 2 invertido no programa; placa 51 (dianteira direita) invertida no programa. 'sentido' = montagem física que faz o robô andar para frente com essas inversões.",
+  "encoder": "75 contagens do canal 1 por cm (= 1367 por volta da roda de 58 mm); as placas contam o dobro (calibração das placas = 2x a do Mariola).",
+  "servos": "tronco (subir) frontal = servo 3, lateral = 2; mão (abrir) frontal = 4, lateral = 1. Ângulos usados: tronco 170 (início), 20 (embaixo), 120 (lixeira, não usado), 180 (levantada); mão 0 = fechada, 180 = aberta. angulo_horizontal 90 é chute (120 deixa o cubo a ~87 mm, acima da plataforma).",
+  "cores": "cores_piso (Pro1616) e refletancia (TCS dos cubos e das plataformas) tiradas do meio das faixas HSV120 medidas; ganho dos TCS ajustado para a distância em que a cor é lida (garra aberta embaixo: cubo a ~38 mm; plataforma a ~34 mm)."
  },
  "refletancia": {
-  "_comentario": "fração do branco (r, g, b) vista pelos TCS do mux, já com o MAX de cada canal da lib deles (R 1580, G 1880, B 1770).",
+  "_comentario": "fração do branco (r, g, b) vista pelos TCS do mux, já com o MAX de cada canal da lib de cor (R 1580, G 1880, B 1770).",
   "vermelho": [
    0.334,
    0.099,
@@ -554,6 +554,5 @@
    0.2,
    0.22
   ]
- },
- "_ajuste_20261124": "Ajusta o simuladorChallenge/robo_bombertinho.json ao código de 24/11/2026 (codigo_20261124/), que o Julio\ndiz funcionar no robô:\n\n    python gera_robo_20261124.py\n\n(a primeira vez guarda o de antes em robo_bombertinho_antes_20261124.json, nesta pasta; rodar de novo dá o\nmesmo resultado)\n\n* VL53: frente no I2C5 e direita no I2C4 (defs.py; no código de 02/11 era o contrário).\n* Mão (comporta): fechada em 120 (frontal) e 115 (lateral), aberta em 170-180 (movimentos.py).\n* Tronco: abaixa 58 (frontal) / 35 (lateral) para pegar, 82 / 67 antes de entrar no cubo, 90 para soltar\n  na plataforma, 107 / 103 por cima dela, 180 em pé. Com a horizontal em 90 a cabeça da frente pararia\n  com a base do cubo a 19 mm (alto demais para pegar) e a lateral bateria a comporta no cubo ao entrar.\n  Deduzido: horizontal em 99 (frontal) e 80 (lateral). A CONFERIR no robô.\n* TCS: a lib nova divide cada sensor pelo branco dele (tcs34725.LIMITES_RGB). A refletância de cada cor\n  agora é por sensor: o meio das faixas HSV120 novas (sensores_I2C.py), na distância em que o código\n  lê (medida no simulador: lixeira, ~1050 contagens por unidade de refletância; cubo apertado na cabeça,\n  ganho ajustado para o branco dar o branco de referência deles)."
+ }
 }

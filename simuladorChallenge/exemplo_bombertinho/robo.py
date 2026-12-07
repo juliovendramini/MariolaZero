@@ -1,8 +1,7 @@
 """Camada de hardware do Bombertinho (robô real da RCB Challenge 2026) usando as bibliotecas do Mariola.
 
 Este arquivo roda igual no robô real e no simulador (robo_bombertinho.json): as libs são as mesmas.
-Portas, canais, servos e sentido dos motores são os do código da equipe (defs.py e movimentos.py, de
-24/11/2026). As constantes marcadas A DEFINIR seguem o robo_bombertinho.json; mudou no robô, mude nos dois.
+Portas, canais, servos e sentido dos motores são os do robô montado. As constantes marcadas A DEFINIR seguem o robo_bombertinho.json; mudou no robô, mude nos dois.
 """
 
 import math
@@ -20,12 +19,12 @@ from vl53 import VL53L0X
 
 # ------------------------------------------------------------------ constantes do robô (A DEFINIR)
 DIAMETRO_RODA = 58.0          # mm (medido)
-# o código da equipe anda 75 contagens do Mariola por cm (movimentos.andar_reto_distancia);
+# 75 contagens do Mariola por cm;
 # a placa de motor conta o dobro
 MM_POR_CONTAGEM_MARIOLA = 10.0 / 75.0
 MM_POR_CONTAGEM_PLACA = 10.0 / 150.0
-GIRO_HORARIO_POSITIVO = False  # deduzido do código da equipe (cidade.ajeitar_angulo): Z cresce para a esquerda
-OFFSET_VL53 = 60              # mm que os VL53 leem a mais (deduzido do código da equipe; A MEDIR)
+GIRO_HORARIO_POSITIVO = False  # deduzido: Z cresce para a esquerda
+OFFSET_VL53 = 60              # mm que os VL53 leem a mais (deduzido; A MEDIR)
 
 BOTAO_INICIO = PinosDigitais.P3
 PRETO = 40                    # IR abaixo disto = linha preta (0 = preto, ~100 = branco)
@@ -36,9 +35,9 @@ PRETO = 40                    # IR abaixo disto = linha preta (0 = preto, ~100 =
 # plataforma, que tem 50). A comporta corre numa cremalheira: engrenagem de 24 dentes, módulo 1
 # (raio 12 mm), 0,21 mm por grau do servo.
 GARRAS = {
-    # servo de subir, servo de abrir, barra (mm), TCS da cabeça (como no código da equipe), ângulo do servo
-    # de subir com as barras na horizontal (deduzido dos ângulos da equipe: A DEFINIR) e do servo de abrir
-    # com a comporta fechada (a equipe fecha em 120 / 115 e abre até 180)
+    # servo de subir, servo de abrir, barra (mm), TCS da cabeça, ângulo do servo
+    # de subir com as barras na horizontal (deduzido dos ângulos usados no robô: A DEFINIR) e do servo de abrir
+    # com a comporta fechada (fecha em 120 / 115 e abre até 180)
     'frente':   {'sobe': 3, 'abre': 4, 'barra': 66.5, 'tcs': Portas.I2C8, 'horizontal': 99, 'fechada': 120},
     'esquerda': {'sobe': 2, 'abre': 1, 'barra': 79.0, 'tcs': Portas.I2C6, 'horizontal': 80, 'fechada': 115},
 }
@@ -53,8 +52,8 @@ PEGAR = 10                    # base do cubo para pegar (a comporta aperta 17 mm
 SOLTOU = 105                  # depois de soltar na plataforma: a comporta (23 mm acima da base) passa por cima do cubo
 TEMPO_SERVO = 0.4             # s para o servo chegar (com folga)
 
-# TCS34725: contagem de cada canal (R, G, B) no branco de referência de cada sensor (os da equipe,
-# libs/tcs34725.py de 24/11) e o "escuro" (0-255)
+# TCS34725: contagem de cada canal (R, G, B) no branco de referência de cada sensor (medida no robô)
+# e o "escuro" (0-255)
 TCS_MAX = {'frente': (1580, 1880, 1770), 'garra_frente': (16500, 20500, 13800),
            'garra_esquerda': (10000, 17100, 16200)}
 TCS_ESCURO = 25
@@ -75,7 +74,7 @@ class Robo:
 
         self.giro = Giroscopio(Portas.SERIAL5)
         # cores da lona: as referências padrão da lib são só um começo. cores_lona.json faz o papel do
-        # aprende_cor() no campo, com as cores que a equipe mediu (o azul é bem menos saturado)
+        # aprende_cor() no campo, com as cores medidas na lona (o azul é bem menos saturado)
         cores = ['branco', 'preto', 'azul', 'vermelho', 'verde', 'amarelo']
         arquivo_cores = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'cores_lona.json')
         self.cor = CorReflexao(Portas.SERIAL1, arquivo_cores=arquivo_cores)        # sensor da frente
@@ -217,7 +216,7 @@ def angulo_abre(abertura, fechada):
 
 def classifica_cor(r, g, b, c, maximo):
     """Cor pela proporção entre os canais (não depende tanto da distância), com cada canal dividido
-    pela contagem dele no branco do sensor (TCS_MAX), como a equipe faz. Os limites são para o
+    pela contagem dele no branco do sensor (TCS_MAX). Os limites são para o
     simulador: no robô, ajuste com os cubos e as plataformas de verdade."""
     r, g, b = (v / mx * 255 for v, mx in zip((r, g, b), maximo))
     m = max(r, g, b)

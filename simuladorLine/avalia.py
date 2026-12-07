@@ -292,7 +292,7 @@ def main():
     ap.add_argument('--velocidade', type=float, default=None)
     ap.add_argument('--aluno', default='')
     ap.add_argument('--registros', default=None,
-                    help='pasta onde gravar o registro da volta de cada rodada (.jsonl, para o tutor/resumo.py)')
+                    help='pasta onde gravar o registro da volta de cada rodada (.jsonl, formato em sim/registro.py)')
     a = ap.parse_args()
 
     if a.lista:

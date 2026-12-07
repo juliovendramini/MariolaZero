@@ -17,8 +17,7 @@ do README.md. Cada pasta da lista tem o próprio LICENSE com o texto completo.
                                             Arduino em LGPL-2.1 e a PID em MIT
                                             (mariolaZeroFirmware/LICENSE)
   todo o resto (simuladores, ferramentas/,  PolyForm Noncommercial 1.0.0 (o texto abaixo)
-  instalação, menuPrincipal/, telemetria/,
-  tutor/...)
+  instalação, menuPrincipal/, telemetria/...)
 
 Arquivos de terceiros continuam com a licença original, que vai junto deles:
   * simulador*/fake_hw/fontes/: fontes DejaVu (licença em LICENCA-DejaVu.txt).
@@ -27,7 +26,6 @@ Arquivos de terceiros continuam com a licença original, que vai junto deles:
   * simuladorLine/pacoca/libs_pacoca/: cópia das bibliotecas do brick Paçoca (brickSimples, outro
     repositório do autor); os arquivos de terceiros dentro dela (BMI160, SSD1306, SoftwareSerial,
     Servo, VL53L0X, TCS34725, RFID, SoftWire, AsyncDelay e outros) seguem as licenças originais.
-  * tutor/terceiros/ (fora do git): Monaco Editor e Jedi, MIT.
 
 Resumo em português da PolyForm Noncommercial 1.0.0 (não substitui o texto abaixo, que é o que vale):
   * Pode usar, estudar, modificar e redistribuir para fins não comerciais (uso pessoal, escolas,

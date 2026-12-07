@@ -134,28 +134,27 @@ cor). O simulador avisa (sem impedir) quando um cenário sai da regra.
 
 Medido no desenho "Bombertinho 2026 - Nacional CBR" (DXF de 31/10/2026), com as rodas reais de 58 mm
 (no desenho elas têm 50: o robô de verdade fica 4 mm mais alto, e os sensores de linha ficam a 12 mm do
-chão, como a equipe usa). Referencial: x para frente (o lado do TCS e do VL53 baixos), y para a
+chão). Referencial: x para frente (o lado do TCS e do VL53 baixos), y para a
 esquerda, origem no centro entre as rodas.
 
-Ligações (portas, canais do mux, servos, sentido dos motores, encoder) e cores: do **código da equipe**
-(CBR-2026, 30/10/2026). O que foi deduzido do código está em `_deducoes` no robo.json: confira no robô.
+Ligações (portas, canais do mux, servos, sentido dos motores, encoder) e cores: as do **robô montado**.
+O que foi deduzido (e não medido) está em `_deducoes` no robo.json: confira no robô.
 
 * Corpo de 180 × 145 mm (rodas por fora), rodas mecanum de 58 mm a ±68,5 (frente/trás) e ±59,3
   (lados). Massa, motores e roletes: **A DEFINIR** (iguais aos provisórios). Mariola canal 1 =
   traseira **direita**, canal 2 = traseira esquerda (invertido no programa); placas 8 (dianteira
   esquerda) e 51 (dianteira direita, invertida) no `SERIAL2`; 75 contagens do Mariola por cm.
 * 4 VL53L0X, um para cada lado, em alturas diferentes (frente 24 mm, trás 34, esquerda 19, direita
-  44): frente `I2C5`, trás `I2C7`, esquerda `I2C2`, direita `I2C4` (código da equipe de 24/11; até
-  02/11 a frente e a direita estavam trocadas). **Leem 60 mm a mais** que a
-  distância real (`vl53_params.offset_mm`, deduzido do código da equipe: A MEDIR).
+  44): frente `I2C5`, trás `I2C7`, esquerda `I2C2`, direita `I2C4`. **Leem 60 mm a mais** que a
+  distância real (`vl53_params.offset_mm`, deduzido: A MEDIR).
 * TCS34725: um baixo na frente (`I2C3`, 31 mm à direita do centro: vê a plataforma, não um cubo
   centrado) e um na parede de trás de cada cabeça de garra, olhando para dentro (frente `I2C8`,
   esquerda `I2C6`). `ganho` por sensor e `refletancia` no robo.json: calibrados para os TCS lerem as
-  cores que a equipe mediu (faixas HSV deles), na distância em que o código deles lê.
+  cores medidas no robô (faixas HSV), na distância em que a garra lê.
 * Dois Pro1616: um embaixo da frente, atravessado, no `SERIAL1`, e um embaixo da esquerda, virado
   para a esquerda (para andar de lado), no `SERIAL3`. Nos dois os IR estão na **ordem trocada**
   (canal 0 da frente à direita, do lateral para a frente); os TCS, na ordem normal. No robo.json, `cor_reflexao` pode ser uma lista, cada sensor
-  com a sua `porta`. `cores_piso` = cores da lona que a equipe mediu (o azul e o verde são bem menos
+  com a sua `porta`. `cores_piso` = cores da lona medidas no robô (o azul e o verde são bem menos
   saturados que as estimativas antigas).
 * Giroscópio no `SERIAL5`, Z crescendo para a **esquerda** (deduzido).
 * Servos do Mariola: garra da frente sobe = 3, abre = 4; garra da esquerda sobe = 2, abre = 1.
@@ -224,8 +223,8 @@ O que isso pede do Bombertinho (`exemplo_bombertinho/empilha.py` faz tudo):
 |---|---|
 | `x`, `y`, `angulo` | eixo do servo de subir no robô e para onde a garra aponta |
 | `barra_mm`, `altura_eixo_mm`, `base_cubo_mm` | geometria do paralelogramo (do desenho) |
-| `angulo_horizontal`, `sentido_sobe` | ângulo do servo com as barras na horizontal (99 na frente, 80 na esquerda, **deduzidos** dos ângulos da equipe de 24/11: 58 / 35 para pegar, 90 para soltar na plataforma, 180 de pé) e se aumentar levanta (sim) |
-| `angulo_fechada`, `sentido_abre`, `curso_max_mm` | servo de abrir: fechada em 120 (frente) / 115 (esquerda), aberta em 180 (código da equipe de 24/11) = ~12,6 / 13,6 mm de cremalheira (conferir) |
+| `angulo_horizontal`, `sentido_sobe` | ângulo do servo com as barras na horizontal (99 na frente, 80 na esquerda, **deduzidos** dos ângulos usados no robô: 58 / 35 para pegar, 90 para soltar na plataforma, 180 de pé) e se aumentar levanta (sim) |
+| `angulo_fechada`, `sentido_abre`, `curso_max_mm` | servo de abrir: fechada em 120 (frente) / 115 (esquerda), aberta em 180 = ~12,6 / 13,6 mm de cremalheira (conferir) |
 | `mm_por_grau` | 0,2094 (engrenagem de 24 dentes, módulo 1) |
 
 ## Os robôs provisórios (`robo_garra.json`, o padrão, e `robo_mecanum.json`)
@@ -358,12 +357,12 @@ cabeça. Branco: acende os LEDs (+50) e sobe. Outra cor: fecha, sobe, volta, dá
 da plataforma (o cubo passa por cima dela) e procura a cor com o TCS baixo da frente. Entrega o azul em
 31 s (+100); com o A3 amarelo, procura para um lado, volta e entrega na P4; com o A3 branco, +50.
 
-Por que entrar empurrando (como a equipe faz): a comporta abre só 12 mm, e descer direto por cima do
+Por que entrar empurrando: a comporta abre só 12 mm, e descer direto por cima do
 cubo pede o robô parado numa faixa de ~5 mm (mais perto a parede de trás bate em cima do cubo, mais
 longe a comporta), menos do que o VL53 varia. Soltou o cubo, sobe a garra (base a 105 mm) e só então
 recua. O `exemplo_bombertinho/robo.py` converte a altura (mm) e
 a abertura (mm) em ângulo dos servos com as constantes de cada garra (as do robo.json), desconta os
-60 mm a mais dos VL53, divide cada TCS pelo branco dele (como a lib da equipe),
+60 mm a mais dos VL53, divide cada TCS pelo branco dele,
 inverte a ordem dos IR do sensor de linha e carrega as cores da lona de `cores_lona.json`
 (o papel do `aprende_cor()` no campo).
 

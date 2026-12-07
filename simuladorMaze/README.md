@@ -393,32 +393,6 @@ Os valores que vieram são **estimativas**. Para o simulador ficar fiel, meça n
 Uma forma prática de calibrar: rode o mesmo teste (ex.: andar 1 m, girar 360°) no robô e no
 simulador e ajuste `rpm_livre`, `forca_max_N`, `atrito_lateral` e `deriva_graus_min` até baterem.
 
-### Robô da equipe Maze 2026 — `robo_maze2026.json`
-
-Ligado como no código da equipe (repositório `maze2026`, branch `adaptacao-claude`: `robo.py`,
-`sensores.py` e `constantes.py`, com o que a equipe pôs no robô real; portas de 16/11/2026, commit
-`a707453`):
-
-```bash
-python simulador.py --robo robo_maze2026.json --programa ../../maze2026/main.py
-```
-
-Sem a câmera USB, o `main.py` de 05/11 cai na primeira procura de vítima. Para rodar mesmo assim, use
-um programa que troque o `codigo_le_vitima.identificar_simbolos` por um falso.
-
-| o quê | no robô da equipe |
-|---|---|
-| motores | Mariola canal 1 (traseira esquerda, invertido) e 2; placas no `SERIAL1` a 250000: id 8 na dianteira esquerda, id 16 na dianteira direita (invertida) |
-| giroscópio / cor | `SERIAL2` desde 17/11, commit `f7135a9` (antes `SERIAL4`; o Z **diminui** girando para a direita: `z_horario_positivo: false`) / `SERIAL5` (Pro1616) |
-| VL53 | 5: borda esquerda `I2C2`, meio esquerdo `I2C1`, borda direita `I2C7`, meio direito `I2C8` e frente `I2C6`. As bordas ficam perto da frente. O meio esquerdo e a borda direita ficam 25 mm e 20 mm para dentro, o mesmo que o código desconta desde o `f7135a9` (17/11, 21:24; no `9df9aae` eram 30 e 10; de 16/11 a 17/11, a borda esquerda, 13 mm, e o meio direito, 37 mm) |
-| antes de 16/11 | placas 72 (esq) e 5 (dir) no `SERIAL2`, cor no `SERIAL6`, VL53 borda esq `I2C1`, meio esq `I2C3`, borda dir `I2C6`, meio dir `I2C7`, frente `I2C8`: código da equipe anterior ao `a707453` não abre as portas com este json |
-| para-choque | P2 esquerdo, P7 direito (desde 17/11, commit `9df9aae`; antes P1 e P8) |
-| encoder e calibração | 400 contagens por volta da roda no Mariola (800 na placa): o `CONTAGENS_POR_MM = 100 / 55` da equipe, ajustado no robô real (até 17/11 o json tinha 440/880, do `CONTAGENS_POR_MM = 2` de 05/11; de 03/11 a 05/11 eram 940, medidos no robô Boberto); calibração 32 nas placas (do código) e 16 no Mariola (estimada) |
-
-O resto (medidas, posições x/y, cores do piso) é o mesmo do `robo.json` e continua estimado.
-As câmeras da equipe (OpenCV em `/dev/video_usb2` e `/dev/video_usb3` desde o `f7135a9`; no `9df9aae`, `usb1` e `usb2`; antes uma no `/dev/video_usb3`) não existem no simulador: a thread dela só avisa
-"Falha ao capturar frame" a cada 0,1 s.
-
 ## Programa de exemplo (`exemplo_aluno/`)
 
 Busca em profundidade ladrilho a ladrilho, com:
@@ -449,7 +423,6 @@ gira pelo giroscópio, encosta no para-choque para alinhar, detecta preto/azul/p
 simulador.py        janela / modo sem janela
 rodar.py            executa o programa do aluno com o hardware virtual
 robo.json           configuração do robô
-robo_maze2026.json  robô ligado como no código da equipe Maze 2026 (--robo robo_maze2026.json)
 sim/                mapa, física, juiz, servidor, interface
 fake_hw/            serial, smbus2, gpiod, firmware das placas, relógio virtual
 libs_mariola/       cópia das libs do Mariola (reserva, se a pasta do programa não tiver)

@@ -6,7 +6,7 @@ da frente e leva até a plataforma da cor dele.
 A garra é um paralelogramo: a cabeça desce POR CIMA do cubo (aberta embaixo) e a comporta fecha,
 apertando o cubo contra a parede de trás. A comporta abre só 12 mm, então descer direto por cima do
 cubo pede o robô parado numa faixa de ~5 mm (a parede de trás ou a comporta batem em cima dele), e o
-VL53 varia mais que isso. Por isso, como a equipe faz: a cabeça desce até ENTRA mm (a comporta passa
+VL53 varia mais que isso. Por isso a cabeça desce até ENTRA mm (a comporta passa
 por cima do cubo, a parede de trás fica abaixo do topo dele), o robô avança e a parede de trás
 empurra o cubo até o lugar certo, e só então a cabeça desce de vez.
 

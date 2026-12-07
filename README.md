@@ -44,7 +44,7 @@ completo; o que não está na tabela segue o [`LICENSE`](LICENSE) da raiz.
 | [`curso/`](curso/) (o texto, as imagens e o site) | [CC BY-NC-SA 4.0](curso/LICENSE) | pode usar em aula, adaptar e publicar a sua versão, com crédito, sem vender e com esta mesma licença |
 | [`mariolaZeroBoard/`](mariolaZeroBoard/) (a placa) | [CC BY-NC 4.0](mariolaZeroBoard/LICENSE) | pode fabricar para usar, modificar e publicar, com crédito; não pode vender |
 | [`mariolaZeroFirmware/`](mariolaZeroFirmware/) e o `.hex` em [`firmware/mariola/`](firmware/mariola/) | [PolyForm Noncommercial 1.0.0](mariolaZeroFirmware/LICENSE) (bibliotecas do Arduino em LGPL-2.1, PID em MIT) | uso não comercial (pessoal, escola, equipe, pesquisa), com crédito |
-| todo o resto: simuladores, `ferramentas/`, instalação, `menuPrincipal/`, `telemetria/`, `tutor/` | [PolyForm Noncommercial 1.0.0](LICENSE) | uso não comercial, com crédito |
+| todo o resto: simuladores, `ferramentas/`, instalação, `menuPrincipal/`, `telemetria/` | [PolyForm Noncommercial 1.0.0](LICENSE) | uso não comercial, com crédito |
 
 Exceções: `libs/vl53l7cx_firmware.py` e `libs/vl53l7.py` (e as cópias) são da STMicroelectronics,
 BSD de 3 cláusulas; as fontes DejaVu e os desenhos dos ladrilhos do rcj-rescue-cms nos simuladores, e

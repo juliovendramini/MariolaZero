@@ -56,7 +56,7 @@ def main():
                          '(padrão: a pasta do programa; o avalia.py e o lote.py usam uma cópia por rodada)')
     ap.add_argument('--registro', default=None,
                     help='(sem janela) grava neste arquivo .jsonl, a cada 50 ms, o que o robô fez e o que '
-                         'o programa leu e mandou (sim/registro.py; quem lê é o tutor/resumo.py)')
+                         'o programa leu e mandou (formato em sim/registro.py)')
     ap.add_argument('--editor', action='store_true', help='abre direto no editor de mapas')
     ap.add_argument('--grava-camera', default=None, metavar='PASTA',
                     help='grava os quadros que o programa lê da câmera de linha em PASTA/imagens e a máscara '
