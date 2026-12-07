@@ -55,8 +55,10 @@ FERRAMENTAS = [
                            'Shift+clique: lombada solta de 15 cm. Roda do mouse gira a mais perto (15°); '
                            'Shift+roda muda o comprimento. Botão direito tira a mais perto.'),
     ('obstaculo', 'Obstáculo', 'Clique: põe um obstáculo em cima da linha mais perto (na área de resgate, '
-                               'onde clicou). Botão direito tira. Shift+clique troca entre solto e fixo; '
-                               'roda do mouse gira.'),
+                               'onde clicou), do último tamanho escolhido. Botão direito tira. Shift+clique '
+                               'troca entre solto e fixo; roda do mouse gira; Shift+roda troca o tamanho do '
+                               'mais perto (tamanhos prontos, de 3 x 5 x 15 a 10 x 12 x 25 cm, a regra da OBR); '
+                               'Ctrl+roda muda só a altura (15 a 25 cm). Cada obstáculo tem o seu tamanho.'),
     ('detritos', 'Detritos', 'Clique: +1 palito solto no ladrilho (na área de resgate, onde clicou). '
                              'Botão direito: -1 (na área, o mais perto).'),
     ('area', 'Área resgate', 'Clique: põe a área de resgate (4 x 3 ladrilhos) com o canto de cima à esquerda '
@@ -124,6 +126,7 @@ class Interface:
         self.rot_paleta = 0
         self.camada_ed = 0
         self.ultima_incl = None      # pincel da ferramenta Inclinação (Shift+clique)
+        self.tam_obst = 1            # tamanho dos obstáculos novos: índice em M.TAMANHOS_OBSTACULO (1 = padrão)
         self.rol_paleta = 0
         self.rects_paleta = []
         self.rect_area_paleta = pygame.Rect(0, 0, 0, 0)
@@ -295,6 +298,28 @@ class Interface:
     def _aviso(self, s):
         self.msg = s
         self.t_msg = time.time()
+
+    # ------------------------------------------------------------------ tamanho dos obstáculos (regra da OBR)
+    def _novo_obstaculo(self, u, v, eixo=None):
+        """Obstáculo do último tamanho escolhido, com o lado 'comp' ao longo da linha (eixo 'NS' ou 'LO')."""
+        nome, lw, lc, h = M.TAMANHOS_OBSTACULO[self.tam_obst]
+        ob = dict(M.OBSTACULO_PADRAO)
+        ob.update({'u': round(u), 'v': round(v), 'larg': lw, 'comp': lc, 'altura': h,
+                   'ang': 90 if eixo == 'LO' else 0})
+        return ob
+
+    def _troca_tamanho(self, ob, d):
+        """Passa o obstáculo para o tamanho pronto seguinte (d = +1) ou anterior; os próximos saem iguais."""
+        tams = M.TAMANHOS_OBSTACULO
+        atual = (round(float(ob.get('larg', 60))), round(float(ob.get('comp', 60))), round(float(ob.get('altura', 150))))
+        try:
+            i = [t[1:] for t in tams].index(atual)
+        except ValueError:                      # tamanho que não é um dos prontos (veio do JSON)
+            i = self.tam_obst if d > 0 else self.tam_obst + 1
+        self.tam_obst = (i + d) % len(tams)
+        nome, lw, lc, h = tams[self.tam_obst]
+        ob.update({'larg': lw, 'comp': lc, 'altura': h})
+        self._aviso(f'obstáculo: {nome}, {M.cm(lw)} x {M.cm(lc)} cm de base, {M.cm(h)} cm de altura')
 
     # ------------------------------------------------------------------ modos / arquivos
     def _muda_modo(self, modo):
@@ -1285,9 +1310,7 @@ class Interface:
                     perto['fixo'] = not perto.get('fixo')
             else:
                 uu, vv = m.ponto_na_linha(t, u, v)
-                ob = dict(M.OBSTACULO_PADRAO)
-                ob.update({'u': round(uu), 'v': round(vv)})
-                obs.append(ob)
+                obs.append(self._novo_obstaculo(uu, vv, m.eixo_padrao(t)))
         elif f == 'detritos':
             t['detritos'] = max(0, int(t.get('detritos', 0)) + (1 if botao == 1 else -1))
         m.mudou()
@@ -1310,9 +1333,7 @@ class Interface:
                 if perto:
                     obs.remove(perto[0])
                 else:
-                    ob = dict(M.OBSTACULO_PADRAO)
-                    ob.update({'u': u, 'v': v})
-                    obs.append(ob)
+                    obs.append(self._novo_obstaculo(u, v))
                 return
             larg, alt = (z['larg'], z['alt']) if z else (4, 3)
             if c[0] + larg > m.largura or c[1] + alt > m.altura:
@@ -1345,9 +1366,7 @@ class Interface:
                 if perto and dperto < 80:
                     perto['fixo'] = not perto.get('fixo')
             else:
-                ob = dict(M.OBSTACULO_PADRAO)
-                ob.update({'u': u, 'v': v})
-                obs.append(ob)
+                obs.append(self._novo_obstaculo(u, v))
             return
         if f == 'detritos':
             # a lista explícita (um número vira os palitos sorteados, para mexer neles)
@@ -1399,18 +1418,25 @@ class Interface:
             return
         if self.ferramenta == 'obstaculo':
             c, t, X, Y = self._lad_editor(pos)
+            ob = None
             if c and m.zona and m.eh_zona(m.lad(c[0], c[1], 0)) and m.zona.get('obstaculos'):
                 X0, Y0, _, _ = m.retangulo_zona()
                 u, v = X - X0, Y - Y0
                 ob = min(m.zona['obstaculos'], key=lambda o: (o['u'] - u) ** 2 + (o['v'] - v) ** 2)
-                ob['ang'] = (float(ob.get('ang', 0)) + 15 * d) % 180
-                m.mudou()
-                self.sujo = True
-                return
-            if t and t.get('obstaculos'):
+            elif t and t.get('obstaculos'):
                 u, v = m.local(t, X, Y)
                 ob = min(t['obstaculos'], key=lambda o: (o['u'] - u) ** 2 + (o['v'] - v) ** 2)
-                ob['ang'] = (float(ob.get('ang', 0)) + 15 * d) % 180
+            if ob is not None:
+                mods = pygame.key.get_mods()
+                if mods & pygame.KMOD_SHIFT:
+                    self._troca_tamanho(ob, d)
+                elif mods & pygame.KMOD_CTRL:
+                    lw, lc, h = M.limita_obstaculo(ob.get('larg', 60), ob.get('comp', 60),
+                                                   float(ob.get('altura', 150)) + 10 * d)
+                    ob['altura'] = h
+                    self._aviso(f'obstáculo: altura {M.cm(h)} cm')
+                else:
+                    ob['ang'] = (float(ob.get('ang', 0)) + 15 * d) % 180
                 m.mudou()
                 self.sujo = True
                 return

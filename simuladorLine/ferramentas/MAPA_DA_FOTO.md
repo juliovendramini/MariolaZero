@@ -126,7 +126,8 @@ no vizinho pela oeste, na mesma altura. Ladrilho escondido: escolha o que liga o
   u2-u1) em graus, comp: distância}`. Depois de pôr na `descricao.json`, rode de novo: as lombadas
   descritas aparecem em ciano em cima da foto, para conferir.
 * **Obstáculos:** posição (u, v) da base e tamanho (`larg`, `comp`, `altura` em mm). Padrão do
-  simulador: 60 x 60 x 150, 1,5 kg, solto.
+  simulador: 60 x 60 x 150, 1,5 kg, solto. Ponha o tamanho medido na foto, mesmo fora da regra da OBR
+  (3 x 5 x 15 a 10 x 12 x 25 cm): o mapa abre igual e o Validar só avisa.
 * **Checkpoints:** os discos (amarelos no mundial) → `"checkpoint": true`.
 * **Área de resgate:** canto (x, y) da grade, `larg` 4 e `alt` 3 (ou 3 e 4), `entrada` e `saida`
   como `{lado: N/L/S/O, i}` (i = qual célula daquele lado, contando do oeste ou do norte, a partir de

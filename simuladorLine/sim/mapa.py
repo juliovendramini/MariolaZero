@@ -31,6 +31,50 @@ ITENS_PONTOS = {'intersecao': 10, 'gap': 10, 'obstaculo': 20, 'lombada': 10, 'ra
 
 OBSTACULO_PADRAO = {'larg': 60, 'comp': 60, 'altura': 150, 'ang': 0, 'fixo': False, 'massa_kg': 1.5}
 
+# Tamanho do obstáculo pela regra da OBR 2026 (manual regional/estadual v1.2, "Obstáculo (parte 2)"):
+# no mínimo 3 x 5 cm de base e 15 cm de altura, no máximo 10 x 12 cm de base e 25 cm de altura, de
+# qualquer formato dentro disso. Aqui (mm): lado menor da base, lado maior da base e altura.
+OBSTACULO_LIMITES = {'lado_menor': (30, 100), 'lado_maior': (50, 120), 'altura': (150, 250)}
+# tamanhos prontos do editor: (nome, larg, comp, altura) em mm, todos dentro da regra; o editor põe o
+# 'comp' ao longo da linha
+TAMANHOS_OBSTACULO = [
+    ('mínimo da OBR', 30, 50, 150),
+    ('padrão', 60, 60, 150),
+    ('garrafa PET 600 ml', 65, 65, 220),
+    ('caixa de leite 1 L', 63, 95, 195),
+    ('tijolo maciço em pé', 50, 100, 200),
+    ('máximo da OBR', 100, 120, 250),
+]
+
+
+def cm(mm):
+    """mm -> texto em cm com vírgula ('6,5')."""
+    return f'{float(mm) / 10:g}'.replace('.', ',')
+
+
+def problemas_obstaculo(ob):
+    """O que o obstáculo tem fora da regra da OBR (lista vazia = dentro)."""
+    lw, lc = float(ob.get('larg', 60)), float(ob.get('comp', 60))
+    h = float(ob.get('altura', 150))
+    out = []
+    for nome, v in (('lado menor da base', min(lw, lc)), ('lado maior da base', max(lw, lc)), ('altura', h)):
+        a, b = OBSTACULO_LIMITES[nome.replace(' da base', '').replace(' ', '_')]
+        if not a <= v <= b:
+            out.append(f'{nome} {cm(v)} cm (a regra: {cm(a)} a {cm(b)} cm)')
+    return out
+
+
+def limita_obstaculo(larg, comp, altura):
+    """(larg, comp, altura) trazidos para dentro da regra da OBR, mantendo qual lado da base é o maior."""
+    a, b = OBSTACULO_LIMITES['lado_menor']
+    c, d = OBSTACULO_LIMITES['lado_maior']
+    menor, maior = sorted((float(larg), float(comp)))
+    menor, maior = min(max(menor, a), b), min(max(maior, c), d)
+    menor, maior = min(menor, maior), max(menor, maior)
+    larg, comp = (menor, maior) if float(larg) <= float(comp) else (maior, menor)
+    h0, h1 = OBSTACULO_LIMITES['altura']
+    return round(larg), round(comp), round(min(max(float(altura), h0), h1))
+
 # ------------------------------------------------------------------ área de resgate (regra 3.9/3.10)
 CANTOS = ('NO', 'NE', 'SE', 'SO')
 LADO_TRIANGULO = 300.0      # catetos do triângulo (regra: 30 x 30 cm)
@@ -824,6 +868,10 @@ class Mapa:
                 av.append(f'Ladrilho {k[:2]} tem rampa e inclinação (vale a rampa).')
             if self.eh_gangorra(t) and self.graus_gangorra(t) >= 20:
                 av.append(f'Gangorra em {k[:2]} precisa inclinar menos de 20°.')
+            for ob in t.get('obstaculos') or []:
+                fora = problemas_obstaculo(ob)
+                if fora:
+                    av.append(f'Obstáculo em {k[:2]} fora do tamanho da OBR: ' + '; '.join(fora) + '.')
         if self.zona:
             av.extend(self.valida_zona())
             if not any(p.get('zona') for p in passos):

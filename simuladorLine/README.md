@@ -222,7 +222,7 @@ editor do rcj.cloud), com os caminhos, gaps e interseções de cada um. Mais tr�
 | **Rampa** | sem rampa → sobe para N → L → S → O. Botão direito troca a inclinação (10°–25°) |
 | **Inclinação** | pista inclinada: sem → sobe para N → L → S → O. Botão direito troca os graus (3°–20°). Shift+clique copia a última inclinação escolhida (para inclinar um tabuleiro inteiro). Não é item e não muda de camada |
 | **Lombada** | põe uma lombada (1 cm) atravessada no caminho onde clicou; Shift+clique põe uma solta de 15 cm; a roda do mouse gira a mais perto (15° por vez) e Shift+roda muda o comprimento; botão direito tira |
-| **Obstáculo** | põe em cima da linha mais perto do clique (na área de resgate, onde clicou); botão direito tira; Shift+clique: solto/fixo; roda do mouse gira |
+| **Obstáculo** | põe em cima da linha mais perto do clique (na área de resgate, onde clicou), do último tamanho escolhido, com o lado maior da base ao longo da linha; botão direito tira; Shift+clique: solto/fixo; roda do mouse gira; **Shift+roda troca o tamanho** do mais perto pelos tamanhos prontos (mínimo da OBR 3 x 5 x 15 cm, padrão 6 x 6 x 15, garrafa PET 600 ml 6,5 x 6,5 x 22, caixa de leite 1 L 6,3 x 9,5 x 19,5, tijolo maciço em pé 5 x 10 x 20, máximo da OBR 10 x 12 x 25); **Ctrl+roda** muda só a altura (15 a 25 cm). Cada obstáculo guarda o seu tamanho: a mesma pista pode ter vários |
 | **Detritos** | +1/−1 palito solto no ladrilho; na área de resgate, põe o palito onde clicou e o botão direito tira o mais perto |
 | **Camada ± ** | ladrilhos de ponte ficam na camada 1 (por cima de um ladrilho da camada 0) |
 | **Área resgate** | clique põe a área (4 x 3 ladrilhos) com o canto de cima à esquerda na célula. Roda do mouse: 4x3 / 3x4. Shift+clique dentro: põe/tira um obstáculo. Botão direito dentro: tira a área |
@@ -271,7 +271,12 @@ Formato próprio (`mapas/*.json`, fácil de editar na mão):
 
 Grade: `x` = coluna, `y` = linha (0 em cima), `z` = camada. `rot` em graus no sentido horário.
 Direções: N (cima), L (direita), S (baixo), O (esquerda). Obstáculo: `u`, `v` em mm a partir do
-canto sudoeste do ladrilho.
+canto sudoeste do ladrilho; `larg` (no eixo x, leste-oeste, com `ang` 0), `comp` (no eixo y) e `altura` em
+mm, um tamanho por obstáculo. **Regra da OBR 2026** (manual regional/estadual v1.2, "Obstáculo (parte 2)"):
+no mínimo 3 x 5 cm de base e 15 cm de altura, no máximo 10 x 12 cm de base e 25 cm de altura, de qualquer
+formato. O editor só faz tamanhos dentro disso; um JSON com outro tamanho abre como está, e o botão
+**Validar** avisa (`Obstáculo em (x, y) fora do tamanho da OBR: ...`). Na OBR os obstáculos ficam
+**fixos** (tirar do lugar é falha de progresso): para imitar, `"fixo": true` (Shift+clique no editor).
 
 Lombada: `{"pos": 0.35, "eixo": "LO"}` é a atravessada no ladrilho inteiro (`eixo` = direção em que
 o robô anda, `pos` = fração do ladrilho). A solta, em qualquer lugar e ângulo (cruzadas, em diagonal),
@@ -602,7 +607,8 @@ Exemplo dessas montagens: o robô de uma equipe em `professor/` (privado).
     várias alturas), troquem a `curva_ir`.
   * Ainda há uma vibração extra no giroscópio e um pequeno desvio de direção quando a roda bate. Os
     palitos rolam um pouco quando a roda passa e o sensor os vê como madeira.
-* **Obstáculos**: caixas (60 x 60 mm por padrão) que o robô empurra (com atrito no chão) ou fixas.
+* **Obstáculos**: caixas (60 x 60 x 150 mm por padrão; cada uma com o seu tamanho, dentro do limite da
+  OBR no editor) que o robô empurra (com atrito no chão) ou fixas.
   Os VL53 e o para-choque enxergam obstáculos e pilares. O VL53 tem campo de visão em leque de 25°,
   com 21 raios (`vl53_params.raios` troca), mais forte no meio (~30% na borda): uma parede que enche
   o feixe aparece até o alcance; a quina de um obstáculo ou uma bolinha que pega só um pedaço do
