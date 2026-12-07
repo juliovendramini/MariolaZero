@@ -12,7 +12,7 @@ echo Gravando %ARQUIVO_HEX% via Optiboot na porta %PORTA_SERIAL%...
 echo Pressione Reset no ATtiny1616 agora (ou use auto-reset via DTR)
 echo.
 
-C:\Users\Julio\AppData\Local\Arduino15\packages\DxCore\tools\avrdude\6.3.0-arduino17or18\bin\avrdude -CC:\Users\Julio\AppData\Local\Arduino15\packages\megaTinyCore\hardware\megaavr\2.6.10\avrdude.conf -v -pattiny1616 -carduino -P%PORTA_SERIAL% -b115200 -D -Uflash:w:%ARQUIVO_HEX%:i
+%LOCALAPPDATA%\Arduino15\packages\DxCore\tools\avrdude\6.3.0-arduino17or18\bin\avrdude -C%LOCALAPPDATA%\Arduino15\packages\megaTinyCore\hardware\megaavr\2.6.10\avrdude.conf -v -pattiny1616 -carduino -P%PORTA_SERIAL% -b115200 -D -Uflash:w:%ARQUIVO_HEX%:i
 
 if %ERRORLEVEL% NEQ 0 (
     echo.

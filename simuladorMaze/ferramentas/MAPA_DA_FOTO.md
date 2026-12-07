@@ -9,7 +9,7 @@ MAPA_DA_FOTO.md` (06/11/2026), com o que muda na Maze: paredes altas, pisos em m
 vítimas nas paredes.
 
 Ferramenta: `ferramentas/foto_mapa.py` (rode da pasta `simuladorMaze`; `-h` lista os comandos). Usa
-OpenCV e NumPy (no PC do Julio já tem; o `requirements.txt` do simulador não tem o OpenCV, porque o
+OpenCV e NumPy (o `requirements.txt` do simulador não tem o OpenCV, porque o
 simulador não precisa). Teste com resposta conhecida: `ferramentas/foto_mapa_sintetica.py` desenha a
 foto de um mapa (pasta de trabalho `fotos_mapa/sintetico/`, com o `exemplo1`).
 
@@ -23,7 +23,7 @@ foto de um mapa (pasta de trabalho `fotos_mapa/sintetico/`, com o `exemplo1`).
 * Não dá sem ajuda: o que fica atrás das paredes, a largada, a altura dos níveis (só estimativa), o tipo
   de vítima pequena ou longe. Tudo o que for suposto vai no `_comentario` do mapa.
 * O simulador tem rampa e escada de **um** ladrilho. Escada maior no campo: um ladrilho de escada com os
-  graus que dão o mesmo desnível (o Julio decidiu assim em 06/11/2026) e anote.
+  graus que dão o mesmo desnível e anote.
 
 ## Tirando as fotos (o que mais importa)
 
@@ -166,7 +166,7 @@ uma vez sem janela só para ver se nada quebra.
 
 ## Lições
 
-* **foto1 (06/11/2026, uma foto do Julio, de um canto, com celular):** dois níveis (o vermelho de
+* **foto1 (uma foto de um canto, com celular):** dois níveis (o vermelho de
   baixo 90-145 mm acima do azul, pelo tamanho na vista de cima), uma escada comprida no meio, pisos
   azul, vermelhos, preto e prata. Os pontos de fuga pelas bordas dos pisos deram foco 1090 px (abertura
   58°) e câmera ~1,25 m acima do piso de baixo, olhando 63° para baixo. Os pisos coloridos não estavam

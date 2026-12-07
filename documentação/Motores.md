@@ -302,7 +302,7 @@ Para o som. Pode chamar sempre: não reserva o Timer2.
 estourou).
 
 ### `set_nivel_buzzer(self, nivel)` · `nivel_buzzer(self)`
-Nível que liga o buzzer: `BUZZER_LIGA_LOW` (**padrão**, os buzzers do Julio) ou `BUZZER_LIGA_HIGH`.
+Nível que liga o buzzer: `BUZZER_LIGA_LOW` (**padrão**, os buzzers usados no Mariola) ou `BUZZER_LIGA_HIGH`.
 Fica salvo na EEPROM do ATmega (endereço 32), então basta configurar uma vez por brick. Em
 silêncio o pino fica no nível contrário. Não reserva o Timer2.
 

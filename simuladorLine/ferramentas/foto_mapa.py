@@ -262,7 +262,7 @@ def cmd_novo(a):
     cv2.imwrite(arq(a.nome, 'foto.jpg'), im, [cv2.IMWRITE_JPEG_QUALITY, 95])
     p = arq(a.nome, 'projeto.json')
     if not os.path.exists(p):
-        grava_projeto(a.nome, {'foto_original': os.path.abspath(a.foto), 'calibracoes': {}})
+        grava_projeto(a.nome, {'foto_original': os.path.basename(a.foto), 'calibracoes': {}})
     d = arq(a.nome, 'descricao.json')
     if not os.path.exists(d):
         shutil.copy(os.path.join(AQUI, 'foto_mapa_descricao_modelo.json'), d)

@@ -7,8 +7,8 @@ imagens. No Claude Code basta pedir "monta o mapa desta foto" e mandar a foto: a
 (`.claude/skills/mapa-da-foto/`) segue este roteiro.
 
 Ferramenta: `ferramentas/foto_mapa.py` (rode da pasta `simuladorLine`). Precisa só do que o simulador
-já usa (OpenCV, NumPy, pygame). Primeiro uso: 04/11/2026, a pista do mundial
-(`mapas/pista_foto.json`, pasta de trabalho `fotos_mapa/mundial2026/`).
+já usa (OpenCV, NumPy, pygame). Exemplo completo:
+`mapas/pista_foto.json` (pasta de trabalho `fotos_mapa/mundial2026/`).
 
 ## O que dá e o que não dá
 
@@ -46,7 +46,7 @@ já usa (OpenCV, NumPy, pygame). Primeiro uso: 04/11/2026, a pista do mundial
 
 ## Passo a passo
 
-Os exemplos são os comandos de verdade da pista do mundial.
+Os exemplos são os comandos de verdade da pista de exemplo (`pista_foto`).
 
 ### 1. Pasta de trabalho
 ```
@@ -70,7 +70,7 @@ cantos do tabuleiro), cuja posição em mm no mapa se conhece. Bons pontos, do m
 2. **Cruzamento de linhas** ou ponta de T no meio da borda: a linha da regra passa no meio da borda
    (150 mm) — confira no desenho do ladrilho.
 3. Canto do chão da área de resgate (120 x 90 cm por fora; a parede tem espessura) — foi a primeira
-   tentativa no mundial e ficou torta: a base da parede não é bem o canto.
+   tentativa no exemplo e ficou torta: a base da parede não é bem o canto.
 
 ```
 python ferramentas/foto_mapa.py calibra mundial2026 chao "930,1224,150,450" "1824,1230,1050,450" "764,2060,450,1650" "380,2044,150,1650" --obs "cruzamentos de linha do tabuleiro da esquerda"
@@ -128,7 +128,7 @@ no vizinho pela oeste, na mesma altura. Ladrilho escondido: escolha o que liga o
 * **Obstáculos:** posição (u, v) da base e tamanho (`larg`, `comp`, `altura` em mm). Padrão do
   simulador: 60 x 60 x 150, 1,5 kg, solto. Ponha o tamanho medido na foto, mesmo fora da regra da OBR
   (3 x 5 x 15 a 10 x 12 x 25 cm): o mapa abre igual e o Validar só avisa.
-* **Checkpoints:** os discos (amarelos no mundial) → `"checkpoint": true`.
+* **Checkpoints:** os discos (amarelos no exemplo) → `"checkpoint": true`.
 * **Área de resgate:** canto (x, y) da grade, `larg` 4 e `alt` 3 (ou 3 e 4), `entrada` e `saida`
   como `{lado: N/L/S/O, i}` (i = qual célula daquele lado, contando do oeste ou do norte, a partir de
   0), cantos dos triângulos `verde` e `vermelho` (NO/NE/SE/SO), palitos (`detritos`: número ou lista),
@@ -140,7 +140,7 @@ no vizinho pela oeste, na mesma altura. Ladrilho escondido: escolha o que liga o
   `--dobra`: mm (Y se sobe N/S, X se sobe L/O) da linha em que ele sai do chão; `--em`: a outra
   coordenada, perto do ponto medido; `--topo`: um ponto da borda de cima dele na foto;
   `--comprimento`: da dobra até essa borda, ao longo dele. Ele testa aberturas de câmera de 55 a 85°;
-  vale a linha com "ortogonalidade" mais perto de 0. No mundial deu 3,4-3,9° (o mapa ficou com 5°,
+  vale a linha com "ortogonalidade" mais perto de 0. No exemplo deu 3,4-3,9° (o mapa ficou com 5°,
   chute de antes da ferramenta). Rampa de um ladrilho só: `"rampa": {"sobe", "graus"}` no ladrilho.
 * **Largada:** a foto quase nunca mostra. Escolha um ladrilho reto no começo provável e anote.
 
@@ -190,9 +190,9 @@ duas metades baterem.
 | `ferramentas/foto_mapa_descricao_modelo.json` | modelo da `descricao.json` |
 | `fotos_mapa/<nome>/foto.jpg`, `projeto.json`, `descricao.json` | o trabalho de cada foto (vão para o git) |
 | `fotos_mapa/<nome>/*.png` | imagens de trabalho (o git ignora; saem de novo) |
-| `fotos_mapa/mundial2026/` | o exemplo completo: a pista do mundial (`mapas/pista_foto.json`) |
+| `fotos_mapa/mundial2026/` | o exemplo completo (`mapas/pista_foto.json`) |
 
-## Lições do mundial (04/11/2026)
+## Lições do exemplo (`pista_foto`)
 
 * A primeira calibração (cantos do chão da área de resgate) ficou boa no geral, mas torta no
   tabuleiro da esquerda. Recalibrar com pontos **do próprio tabuleiro** (cruzamentos de linha) resolveu.
@@ -206,7 +206,7 @@ duas metades baterem.
 * Validação: o caminho do juiz fechou com 43 passos; o exemplo da Line roda nele (70 pontos, 18 LoPs:
   não foi feito para essa pista).
 
-## Lições da pista do laboratório (18/11/2026)
+## Lições da pista de várias fotos (`pista_laboratorio`)
 
 `mapas/pista_laboratorio.json`, de 6 fotos em `fotos_mapa/lab_a` a `lab_f` (a `descricao.json` está na
 `lab_d`, a foto do tabuleiro grande).
@@ -222,7 +222,7 @@ duas metades baterem.
   no meio do nada; laço com verde que manda seguir é desvio.
 * O canto centrado é o `tile-21` (o `tile-3` tem a linha encostada na borda).
 
-## Lições da mesa de treino da competição (25/11/2026)
+## Lições da mesa de treino (`pista_treino_competicao`)
 
 `mapas/pista_treino_competicao.json`, de uma foto tirada sentado, quase rasante (perspectiva forte).
 * Mesmo assim, 10 cruzamentos de emendas de um tabuleiro plano deram uma calibração com erro < 10 mm, que
@@ -235,7 +235,7 @@ duas metades baterem.
   (ida reto, retorno com 2 verdes, volta virando), e o juiz fechou de primeira com essa leitura.
 * No PowerShell, `--pistas a,b` sem aspas vira dois argumentos: use `'a,b'`.
 
-## Lições das duas pistas da competição (26/11/2026)
+## Lições das pistas A e B (`pista_competicao_a` e `_b`)
 
 `mapas/pista_competicao_a.json` e `pista_competicao_b.json` (`fotos_mapa/competicao_a/`, `competicao_b/`).
 * Cantos da mesa são ruins para calibrar (o canto da frente sai da foto, o de trás fica atrás da área). As
@@ -251,10 +251,10 @@ duas metades baterem.
   sai); `tile-32` = cruzamento com verdes em diagonal, `tile-31` = 2 verdes do mesmo lado (volta), `tile-30` =
   um verde, `tile-16` = T com um verde, `tile-16_2` = T com 2 verdes.
 * Foto de lado, de perto, com o tabuleiro da direita deslocado (B): a calibração não fecha (erros de 20-46 mm e
-  linhas fora do meio dos ladrilhos). O mapa ficou **esquemático**, como o do laboratório.
+  linhas fora do meio dos ladrilhos). O mapa ficou **esquemático**, como o da `pista_laboratorio`.
 * `vista --area` com número negativo: escreva `'--area=-3,-1,9,9'` (sem o `=`, o argparse acha que é outra opção).
 
-## Lições da terceira pista da competição (27/11/2026)
+## Lições da pista C (`pista_competicao_c`)
 
 `mapas/pista_competicao_c.json` (`fotos_mapa/competicao_c/`), mesa comprida com a área no meio.
 * A caixa da área pode passar para fora da mesa (aqui uns 11 cm para trás): calibre pelas emendas do chão dela e

@@ -105,7 +105,7 @@ Depois, passos 4 a 6.
 
 ## O exemplo (13/11/2026)
 
-A foto do Julio (pista de treino do laboratório, 3000 x 4000 px, guardada com 1500 x 2000) mostra dois
+A foto de exemplo (pista de treino de laboratório, 3000 x 4000 px, guardada com 1500 x 2000) mostra dois
 quadrados de fita com três verdes, uma linha que sobe, uma que vai para a esquerda, uma para a direita com
 gap e duas para baixo. Endireitada, ela tem ~60 cm entre as saídas da esquerda e da direita (2 ladrilhos);
 a parte de cima do bloco só tem a linha que sobe. Linha de ~20 mm, verdes de 25 a 29 mm.

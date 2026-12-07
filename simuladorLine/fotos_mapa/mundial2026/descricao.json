@@ -1,6 +1,6 @@
 {
  "nome": "pista_foto",
- "_comentario": "Montado a partir de uma foto de um campo de competição (04/11/2026). Ladrilhos oficiais mais parecidos com os da foto; o início foi escolhido (na foto não dá para saber onde é). O tabuleiro do fundo fica meio ladrilho deslocado na foto; aqui ele está na grade. Ele é inclinado no campo real (sobe para o fundo); aqui com 5°, chute: troque INCLINACAO.",
+ "_comentario": "Montado a partir de uma foto de um campo. Ladrilhos oficiais mais parecidos com os da foto; o início foi escolhido (na foto não dá para saber onde é). O tabuleiro do fundo fica meio ladrilho deslocado na foto; aqui ele está na grade. Ele é inclinado no campo real (sobe para o fundo); aqui com 5°, chute: troque INCLINACAO.",
  "largura": 8,
  "altura": 7,
  "inicio": [

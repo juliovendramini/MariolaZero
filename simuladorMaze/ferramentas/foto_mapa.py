@@ -525,7 +525,7 @@ def cmd_novo(a):
         sys.exit(f'Não consegui ler {a.foto}')
     cv2.imwrite(arq(a.nome, 'foto.jpg'), im, [cv2.IMWRITE_JPEG_QUALITY, 95])
     if not os.path.exists(arq(a.nome, 'projeto.json')):
-        grava_projeto(a.nome, {'foto_original': os.path.abspath(a.foto), 'calibracoes': {}})
+        grava_projeto(a.nome, {'foto_original': os.path.basename(a.foto), 'calibracoes': {}})
     if not os.path.exists(arq(a.nome, 'descricao.json')):
         shutil.copy(os.path.join(AQUI, 'foto_mapa_descricao_modelo.json'), arq(a.nome, 'descricao.json'))
     h, w = im.shape[:2]

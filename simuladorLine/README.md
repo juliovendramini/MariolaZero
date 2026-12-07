@@ -484,7 +484,7 @@ Duas formas:
    O `exemplo_aluno/grava_passeio.py` é o `seguidor_camera.py` andando em zigue-zague sobre a linha
    (`DESVIO_MM`, `PERIODO_S`), para a linha aparecer também inclinada e perto da borda da foto; com
    `GRAVA_NO_PROGRAMA = True` ele mesmo grava as fotos em `fotos/` (forma 1, serve no robô).
-   `GravarFotos.bat [pasta] [opções]` grava as quatro pistas da competição (`pista_competicao_a`, `_b`,
+   `GravarFotos.bat [pasta] [opções]` grava as quatro pistas feitas de foto (`pista_competicao_a`, `_b`,
    `_c` e `pista_treino_competicao`) com o passeio, 240 s cada, sem janela, em `dados_sim` (padrão);
    as opções a mais vão para o simulador (ex.: `--semente 2`).
    (com ou sem `--sem-janela`; o `Simulador.bat` aceita as mesmas opções). Grava

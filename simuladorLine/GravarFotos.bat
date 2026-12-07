@@ -1,5 +1,5 @@
 @echo off
-rem Grava fotos + mascaras da camera de linha nas pistas da competicao (para treinar rede de segmentacao).
+rem Grava fotos + mascaras da camera de linha nas quatro pistas feitas de foto (para treinar rede de segmentacao).
 rem Cada pista roda 4 min de simulacao, sem janela, com o exemplo_aluno\grava_passeio.py (zigue-zague).
 rem Uso: GravarFotos.bat [pasta]  (padrao: dados_sim, dentro desta pasta). Outras opcoes vao para o simulador,
 rem      por exemplo: GravarFotos.bat dados_sim --semente 2

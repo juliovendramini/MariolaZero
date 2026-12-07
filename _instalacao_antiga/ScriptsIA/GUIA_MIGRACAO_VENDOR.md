@@ -22,7 +22,7 @@ Migrar do kernel Armbian atual (6.6.75/6.16.8) para o **kernel vendor 5.4.125** 
 No **PowerShell** (Windows):
 
 ```powershell
-cd C:\Users\Julio\Documents\Arduino\bananaPiM4Zero
+cd PASTA_DO_REPOSITORIO
 .\envia_scripts_migracao.ps1
 ```
 

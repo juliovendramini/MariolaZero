@@ -246,7 +246,7 @@
   "fps_vitimas": 4,
   "fps_triangulos": 30
  },
- "_camera_linha": "Câmera USB de seguir linha embaixo do robô, olhando reto para o chão (gera a imagem: cv2.VideoCapture('/dev/video_usb2') no programa). x/y = lente no referencial do robô (x ~50 mm, medido pelo Julio: um pouco atrás do eixo da frente, que fica em 55); altura_mm = lente até o chão, escolhida para as bordas da imagem pegarem as rodas da frente com 76 graus na horizontal. rotacao_graus: 0 = frente do robô no topo da imagem. LEDs da câmera: luz igual em tudo, um pouco mais fraca nos cantos (vinheta). tampas: placas embaixo do robô que aparecem na imagem ({x0, x1, y0, y1, z, cor}).",
+ "_camera_linha": "Câmera USB de seguir linha embaixo do robô, olhando reto para o chão (gera a imagem: cv2.VideoCapture('/dev/video_usb2') no programa). x/y = lente no referencial do robô (x ~50 mm, medido no robô: um pouco atrás do eixo da frente, que fica em 55); altura_mm = lente até o chão, escolhida para as bordas da imagem pegarem as rodas da frente com 76 graus na horizontal. rotacao_graus: 0 = frente do robô no topo da imagem. LEDs da câmera: luz igual em tudo, um pouco mais fraca nos cantos (vinheta). tampas: placas embaixo do robô que aparecem na imagem ({x0, x1, y0, y1, z, cor}).",
  "camera_linha": {
   "x": 50,
   "y": 0,

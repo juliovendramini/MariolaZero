@@ -44,7 +44,7 @@ tem o estado completo dele e o que vale ajustar.
 5. **Pacotes do kernel:** os `.deb` mais novos (6.18.44) ficam na pasta `debs/` do repositório,
    **fora do git** (o `linux-image` tem 171 MB e o GitHub recusa arquivos acima de 100 MB) (seção 5).
    No brick conferido, a eMMC estava com o sistema antigo (kernel 6.6) e o atualizado só no cartão;
-   o Julio clonou a partição 1 do cartão para a eMMC e o brick passou a subir pela eMMC com o 6.18.42.
+   a partição 1 do cartão foi clonada para a eMMC e o brick passou a subir pela eMMC com o 6.18.42.
 
 ## Sumário
 
@@ -374,7 +374,7 @@ senha: a chave SSH"](curso/02-ambiente-e-envio.md). Resumo:
    ```
    O `tr -d` tira o que o pipe do PowerShell acrescenta: o CR do fim da linha e, com
    `$OutputEncoding` em UTF-8, o BOM (EF BB BF) do começo. Os dois estragariam a linha (conferido
-   em 03/11/2026 no PC do Julio, que manda os dois).
+   em 03/11/2026 num PC que manda os dois).
 
 As chaves ficam na `/home` (`~/.ssh/authorized_keys`), que vai junto na imagem da eMMC (seção 17):
 quem tinha a chave no brick da imagem entra em todos os bricks gravados com ela, e as chaves
@@ -568,7 +568,7 @@ Assim o programa abre sempre a mesma câmera, não importa a ordem em que o Linu
 Conferido em 28/10/2026 no brick Line/Maze com uma câmera UC60:
 * porta 2, atrás de um hub: `video_usb2`;
 * porta 3: `video_usb3`;
-* porta 1: `video_usb1`, também direto e atrás do hub (o Julio conferiu).
+* porta 1: `video_usb1`, também direto e atrás do hub (conferido).
 
 Até 27/10 a regra tinha `5100400.usb` no lugar de `5101400.usb`, endereço que não existe no H618.
 Uma câmera USB 1.1 na porta 1 ficava sem link. As câmeras USB 2.0 usam o outro controlador do par
@@ -1051,7 +1051,7 @@ O cartão de reserva (16 GB) tem três partições:
 |---|---|---|
 | `p1` | 6,3 GB | clone da raiz da eMMC (mesmo UUID): o brick dá boot por ele |
 | `p2` | 1 GB | clone da `/home` da eMMC (mesmo UUID) |
-| `p3` | 7,6 GB | ext4 com **um arquivo**: a imagem crua da eMMC inteira, `backupMariolaZeroAAAA-MM-DD.img` (7.818.182.656 bytes = a `mmcblk2` toda: tabela de partições, U-Boot e as duas partições). A atual é a de **17/11/2026** (a de 28/10 + a correção da UART4 da seção 5, com a `/home` limpa: sem os projetos de teste, os autotestes, as cópias dos `exemplos/` e o cache do pip; o menu é igual ao do repositório). Cópia no PC do Julio: `D:\backupMariolaZero2026-11-17.img` |
+| `p3` | 7,6 GB | ext4 com **um arquivo**: a imagem crua da eMMC inteira, `backupMariolaZeroAAAA-MM-DD.img` (7.818.182.656 bytes = a `mmcblk2` toda: tabela de partições, U-Boot e as duas partições). A atual é a de **17/11/2026** (a de 28/10 + a correção da UART4 da seção 5, com a `/home` limpa: sem os projetos de teste, os autotestes, as cópias dos `exemplos/` e o cache do pip; o menu é igual ao do repositório). |
 
 **O cartão de reserva atual lê errado num trecho da `p3`** (achado em 18/11/2026): ao ler a imagem de
 17/11 várias vezes, 8 KB (os blocos 11038 e 11039 da `p2` dentro da imagem, ~784 bytes por bloco)
@@ -1391,7 +1391,7 @@ lê, porque tem a senha da rede; lido em 28/10 com a senha escondida: fixa os MA
 o Desbloquear), 3, 4, 5, 7 e 8, pelo script `~/ajustes_brick.sh` (fica na `/home` do brick; só roda
 se a raiz for a da eMMC). Depois do reboot: **boot de 14,8 s** (6,7 s de kernel + 8,0 s de
 userspace; era 2 min 42 s), nenhuma unidade falhando, alvo `multi-user`, `linux-image` e
-`linux-dtb` travados. Item 6: o Julio desabilitou o `fancontrol` (a Line/Maze não usa cooler).
+`linux-dtb` travados. Item 6: o `fancontrol` foi desabilitado (a Line/Maze não usa cooler).
 **Menu atualizado (20/10):** o menu do brick era de ago/2025 e procurava o teclado só no `i2c-1`
 (placa antiga), mas o brick tem a placa nova (tela em 0x3C e teclado em 0x38 no `i2c-0`): o
 `start.py` caía em laço e o menu não aparecia. Foi trocado pela versão do repositório (tenta o
@@ -1410,7 +1410,7 @@ tempos que sobraram: `force-fsck-root` 3,0 s, `nmbd` 1,5 s, a eMMC 1,4 s e o `sa
 ## Apêndice D — Imagem @Work (Ubuntu 24.04 + ROS2)
 
 O que se sabe da imagem do Mariola @Work. **Ainda não há um passo a passo dela**: só o que ficou
-registrado nos arquivos antigos e o que o Julio contou.
+registrado nos arquivos antigos.
 
 | Item | Valor |
 |---|---|

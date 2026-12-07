@@ -16,7 +16,7 @@ import math
 import random
 
 TAM = 300.0            # tamanho do ladrilho (mm), de eixo a eixo das paredes
-# Ladrilhos de tamanho variável (26/11/2026, pedido do Julio: nas pistas oficiais da Maze o ladrilho
+# Ladrilhos de tamanho variável (26/11/2026: nas pistas oficiais da Maze o ladrilho
 # mede de 28 a 32 cm por causa da montagem das paredes). Cada coluna tem a sua largura e cada linha a
 # sua altura (Mapa.larguras / Mapa.alturas, em mm, de eixo a eixo): as paredes continuam retas e
 # emendadas. Sem as listas (o padrão), todos têm TAM e as contas são as de antes.
