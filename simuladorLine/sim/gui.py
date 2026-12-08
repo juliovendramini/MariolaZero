@@ -1700,6 +1700,8 @@ class Interface:
             self._tam_ant = self.tela.get_size()
             self.sujo = True
         m = self.sim.mundo.mapa
+        if self.modo == 'editar':
+            self._recarrega_proprios()
         if m.versao != self.versao_desenhada:
             self.sujo = True
         self.tela.fill(COR_FUNDO)
@@ -1756,6 +1758,36 @@ class Interface:
         if self.modo == 'editar':
             t = self.f22b.render('EDITOR', True, COR_DESTAQUE)
             self.tela.blit(t, (16, 8))
+
+    def _recarrega_proprios(self):
+        """No editor: se o ladrilhos_proprios/proprios.json mudou (a ferramenta ladrilho_proprio.py criou ou
+        mudou um ladrilho), lê de novo: o ladrilho novo aparece na paleta sem fechar o simulador."""
+        agora = time.time()
+        if agora - getattr(self, '_t_proprios', 0.0) < 1.0:
+            return
+        self._t_proprios = agora
+        arq = os.path.join(self.cat.pasta_proprios, LT.ARQ_PROPRIOS)
+        try:
+            mt = os.path.getmtime(arq)
+        except OSError:
+            mt = None
+        if not hasattr(self, '_mt_proprios'):
+            self._mt_proprios = mt
+            return
+        if mt == self._mt_proprios:
+            return
+        self._mt_proprios = mt
+        try:
+            with self.sim.mundo.lock:
+                self.cat.carrega_proprios()
+                self.sim.mundo.mapa.mudou()
+        except (ValueError, OSError, KeyError) as e:
+            self._aviso(f'ladrilhos próprios com erro: {e}')
+            return
+        self.cache_lad.clear()
+        self.cache_mini.clear()
+        self.sujo = True
+        self._aviso('ladrilhos próprios recarregados (o novo fica no fim da paleta)')
 
     def rodar(self, quadros=None, captura=None):
         relogio = pygame.time.Clock()

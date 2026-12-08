@@ -317,6 +317,15 @@ cada peça é um ladrilho `NOME@coluna,linha`. A ferramenta `ferramentas/ladrilh
 o passo a passo está em `ferramentas/LADRILHO_PROPRIO.md`. Exemplo: o bloco `exemplo_foto` (2x2, de uma
 foto) no mapa `mapas/exemplo_ladrilho_proprio.json`.
 
+**Jeito rápido (Windows): `NovoLadrilho.bat`.** Sem nada, ele grava os modelos para desenhar
+(`ladrilhos_proprios/modelos/modelo_1x1.png`, `2x1`, `2x2`: 2 mm por pixel, emendas e marcas de saída em
+cinza claro, que some ao importar). Desenhe a linha em preto no Paint (pincel de 8 a 10 px), salve com o
+nome do ladrilho e **arraste a imagem para cima do `.bat`**: ele roda o `ladrilho_proprio.py novo`, que
+acha o tamanho, preenche os caminhos das peças em que a linha cruza só duas bordas (e o gap, se a linha se
+parte entre elas), avisa o que precisa de você (interseções, verdes) e abre a imagem de conferir. Com o
+editor aberto, o ladrilho novo aparece sozinho no fim da paleta (o editor relê o `proprios.json` quando ele
+muda). Manual para os alunos: `curso/ladrilho-proprio.md` (no site do curso, menu Material).
+
 ---
 
 ## Os robôs do Mariola

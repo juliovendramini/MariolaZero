@@ -6,6 +6,19 @@ competição) ou de um **desenho** (Paint, Inkscape). Ele pode ocupar 1 ladrilho
 (2x2, 3x1...): a imagem é uma só e o simulador corta em peças de 30 x 30 cm.
 
 Ferramenta: `ferramentas/ladrilho_proprio.py` (rode da pasta `simuladorLine`).
+
+**Jeito rápido (07/12/2026), o que os alunos usam** (manual: `curso/ladrilho-proprio.md`):
+`modelo LxA` grava `ladrilhos_proprios/modelos/modelo_LxA.png` (2 mm por pixel, emendas e marcas de saída
+em cinza claro, que o `classifica` transforma em branco); o aluno desenha por cima e roda `novo IMAGEM`
+(nome = nome do arquivo sem acento; tamanho pelas emendas cinza ou pela proporção; `--prolonga 12` por
+padrão; `caminhos_automaticos()`: peça com a linha em exatamente 2 bordas = caminho nos dois sentidos e
+`gaps: 1` se a mancha preta de uma borda não é a da outra; 3 ou mais bordas, verde numa peça de 2 bordas
+e beco ficam para o aluno, com o comando pronto; peça com vermelho e uma borda = chegada). Peça que já
+tinha caminho fica (`--refaz` recalcula). `apaga NOME` tira do json e apaga a imagem (recusa se um mapa de
+`mapas/` ou `desafios/mapas/` usa o ladrilho, a não ser com `--mesmo-assim`). No Windows, o
+`NovoLadrilho.bat` faz o `modelo` (sem argumento) e o `novo --abre` (arrastando a imagem para cima dele).
+O editor do simulador relê o `proprios.json` sozinho quando ele muda (`Interface._recarrega_proprios`).
+As imagens são lidas com `np.fromfile` + `imdecode` (acento no caminho; PNG transparente vira branco).
 Exemplo pronto: o bloco `exemplo_foto` (2x2, da foto `fotos_mapa/ladrilho_exemplo_foto/foto.jpg`) e o mapa
 `mapas/exemplo_ladrilho_proprio.json`.
 

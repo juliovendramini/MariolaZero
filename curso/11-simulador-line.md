@@ -172,6 +172,9 @@ O editor calcula o **caminho esperado** (o mesmo algoritmo do sistema oficial), 
 avisa os problemas (caminho que não chega na chegada, checkpoint em ladrilho com item...). O
 **Abrir** também lê mapas exportados do rcj.cloud.
 
+**Ladrilho que não existe nos oficiais?** Desenhe no Paint e o simulador transforma em ladrilho
+(`NovoLadrilho.bat`): veja [Criar ladrilhos no simulador da Line](ladrilho-proprio.md).
+
 **Dica de treino:** monte mapas pequenos com **um desafio só** (só interseções verdes, só gaps,
 só obstáculo) e use-os como "testes unitários" do seu programa. O `curso_pista.json` deste curso
 é um exemplo: só curvas.
