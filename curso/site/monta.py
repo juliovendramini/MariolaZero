@@ -50,7 +50,7 @@ assert not faltando, faltando
 partes.append({'titulo': 'Referência das bibliotecas', 'trilho': False,
                'itens': [{'caminho': f'referencia/{r}.md', 'titulo': curtos[r], 'n': ''} for r in ref_ordem]})
 partes.append({'titulo': 'Material', 'trilho': False,
-               'itens': [{'caminho': 'padrao-de-codigo.md', 'titulo': 'Padrão de código das equipes', 'n': ''},
+               'itens': [{'caminho': 'padrao-de-codigo.md', 'titulo': 'Regras da Robótica 2027', 'n': ''},
                          {'caminho': 'ladrilho-proprio.md', 'titulo': 'Criar ladrilhos no simulador da Line', 'n': ''},
                          {'caminho': 'codigos/README.md', 'titulo': 'Programas dos tutoriais', 'n': ''}]})
 

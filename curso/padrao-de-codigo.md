@@ -1,16 +1,98 @@
-# Padrão de código das equipes
+# Regras da Robótica 2027
+
+Estas são as regras de todas as equipes em 2027. Elas têm duas partes:
+
+* **Parte 1, como a equipe trabalha** (P1 a P4): o robô, o repositório do código, o grupo no
+  Telegram e o projeto 3D.
+* **Parte 2, padrão de código** (C1, N1... e R1 a R6): como o código é escrito.
+
+Cada regra tem um código (P1, C1, N1...). É esse código que aparece no verificador, nos avisos dos
+commits e nas respostas do bot.
+
+* **equipe:** vale desde o começo do ano, para a equipe inteira.
+* **ERRO:** arrume antes de levar o código para o robô de competição.
+* **aviso:** arrume quando mexer naquela parte do código.
+
+---
+
+## Parte 1. Como a equipe trabalha
+
+### P1. O robô usa o brick Mariola
+Todas as equipes, de todas as modalidades, usam o brick Mariola e as bibliotecas dele (`libs/`).
+Assim o que uma equipe aprende serve para as outras, e o curso, os simuladores e o bot valem para
+todo mundo.
+
+### P2. Cada equipe tem um repositório no GitHub com o código do robô
+* Um repositório por equipe (pode ser privado), criado no começo do ano.
+* O código que vai para o robô está lá. Código que só existe no PC de alguém não existe: se o PC
+  estragar na véspera da competição, a equipe perde o código.
+* O professor tem acesso de leitura: cadastre a chave que ele passar em **Settings → Deploy keys**
+  (sem marcar "Allow write access").
+* Um `README.md` na raiz diz o nome da equipe, a modalidade, quem são os integrantes e como rodar o
+  programa (no robô e no simulador).
+* Commit a cada coisa que funcionou, com uma mensagem que diz o que mudou (regra R6).
+
+### P3. Cada equipe tem um grupo no Telegram com o professor e o bot
+* Um grupo por equipe: os integrantes, o professor e o bot especialista do Mariola.
+* Dúvida técnica vai no grupo. Chame o bot com `@` e o nome dele, respondendo a uma mensagem dele
+  ou com `/pergunta`, e mande junto o print do erro, a foto ou o arquivo.
+* O bot lê o código do repositório **da sua equipe** (nenhuma equipe vê o código da outra). Ele lê o
+  que está no GitHub: o que vocês ainda não enviaram, mandem na conversa.
+* O bot só responde no grupo da equipe, não no privado: assim todos da equipe veem a resposta e o
+  professor acompanha.
+* O bot explica, acha o erro e mostra exemplos curtos; ele não entrega o programa pronto. Cada aluno
+  tem um limite de perguntas por dia.
+
+### P4. O projeto do robô fica no Onshape, e o STEP vai para o repositório
+* O robô é desenhado no Onshape, num documento da equipe. O link dele fica no `README.md`.
+* A cada mudança importante na montagem (e antes de cada competição), exporte a montagem inteira
+  em **STEP** e ponha no repositório como `cad/robo.step` (sempre o mesmo nome: o git guarda as
+  versões antigas), com um commit que diz o que mudou. Passou de 50 MB? Compacte em `cad/robo.zip`.
+* **Cada tipo de peça tem a sua cor**, sempre a mesma em todas as equipes (no Onshape: botão direito
+  na peça → *Edit appearance*, e digite o código da cor). O STEP leva as cores junto, e quem abre o
+  arquivo acha cada sensor de olho, sem procurar peça por peça.
+* **Cada peça tem um nome que diz o que é e onde fica:** `VL53_frente`, `VL53_direita_tras`,
+  `sensor_linha`, `motor_esquerdo`. Nada de `Part 12`.
+
+| peça | cor | código |
+|---|---|---|
+| sensor de linha e cor (Pro1616, TCS) | verde | `#00B050` |
+| sensor de distância (VL53) | vermelho | `#E00000` |
+| câmera | azul | `#0070FF` |
+| giroscópio | amarelo | `#FFD000` |
+| para-choque, botões e chaves de fim de curso | ciano | `#00C8E0` |
+| motores | laranja | `#FF8000` |
+| servos (comuns e inteligentes) | roxo | `#8030C0` |
+| brick Mariola | branco | `#FFFFFF` |
+| bateria | rosa | `#FF60B0` |
+| rodas e pneus | preto | `#202020` |
+| estrutura, garra, suportes e o resto | cinza | `#A0A0A0` |
+
+Sensor que não está na tabela fica com a cor do tipo mais parecido (um sensor de cor de outra marca
+é verde; um ultrassom, vermelho). Antes de mandar o STEP, abra-o num visualizador (o próprio
+Onshape importa) e confira se as cores e os nomes foram junto.
+
+Com o STEP, o professor e o Claude medem o robô (rodas, altura dos sensores, centro de massa,
+tamanho) e montam no simulador um robô igual ao de verdade.
+
+**Robô com peças de LEGO misturadas, sem desenho no Onshape?** Tudo bem: no lugar do STEP, mande
+fotos do robô de vários ângulos **sempre que mudar alguma coisa** nele, e a gente monta o robô no
+simulador a partir delas.
+
+* Ponha no repositório numa pasta com a data, como `cad/fotos/2027-03-15/`, com um commit que diz o
+  que mudou no robô.
+* Fotos de frente, de trás, dos dois lados, de cima, de baixo e de uma diagonal, com o robô inteiro
+  na foto e os sensores aparecendo.
+* Ponha uma régua ou trena ao lado do robô em algumas fotos, e uma foto de lado mostrando a altura
+  dos sensores até o chão.
+
+## Parte 2. Padrão de código
 
 O código do robô é lido por muita gente: por quem entra na equipe no ano que vem, pelos colegas na
 véspera da competição, pelo professor e pelo Claude, que confere cada commit. Um padrão único faz o
 código de todo mundo parecer escrito por uma pessoa só, e o erro aparece mais rápido.
 
-Cada regra tem um código (C1, N1...). É esse código que aparece no verificador e nos avisos dos
-commits.
-
-* **ERRO:** arrume antes de levar o código para o robô de competição.
-* **aviso:** arrume quando mexer naquela parte do código.
-
-## Como conferir
+### Como conferir
 
 O verificador é um arquivo só, `ferramentas/padrao_codigo/confere_padrao.py`, e só precisa do
 Python. Copie-o para a pasta do projeto (ele não confere a si mesmo) e rode no terminal:
@@ -23,8 +105,6 @@ python confere_padrao.py . --resumo         a contagem por arquivo
 ```
 
 A pasta `libs/` (as bibliotecas do Mariola) fica de fora: ela não é da equipe.
-
----
 
 ## 1. Comentários
 
@@ -53,6 +133,22 @@ def andar_mm(self, distancia_mm, velocidade=VELOCIDADE_NORMAL):
     Devolve True se andou tudo e False se o para-choque bateu antes.
     """
 ```
+
+**O jeito mais simples.** A docstring não precisa ser grande: uma linha só, que cite cada
+parâmetro, já cumpre C2 e C4. É escrever um comentário com `"""` no lugar do `#`, logo abaixo do
+`def`:
+
+```python
+def girar_graus(self, graus, velocidade=VELOCIDADE_GIRO):
+    """Gira graus (positivo = direita) na velocidade (-100 a 100)."""
+```
+
+A diferença para o `#` é que a docstring aparece quando o mouse passa no nome da função, em qualquer
+arquivo, e o comentário `#` não aparece.
+
+**Para não digitar o esqueleto:** no VS Code, a extensão *autoDocstring* escreve a docstring
+sozinha. Digite `"""` na linha de baixo do `def` e aperte Enter: ela cria o esqueleto com o nome de
+cada parâmetro (em inglês: `Args:`, `Returns:`), e é só trocar os textos marcados pela explicação.
 
 O `__init__` não precisa de docstring se a classe tiver uma. Os outros métodos especiais
 (`__str__`, `__del__`...) também não precisam.

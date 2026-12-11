@@ -137,7 +137,7 @@ simulador.
 
 As equipes seguem um padrão único: toda função com docstring, nenhum número solto (vira constante
 em `MAIÚSCULAS`), nomes em `snake_case`, nada de `except:` sem tipo nem de código comentado. As
-regras, com exemplos, estão em [Padrão de código das equipes](padrao-de-codigo.md). O verificador
+regras, com exemplos, estão na Parte 2 das [Regras da Robótica 2027](padrao-de-codigo.md). O verificador
 `ferramentas/padrao_codigo/confere_padrao.py` confere a pasta do projeto:
 
 ```

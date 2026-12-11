@@ -14,7 +14,7 @@ rede, câmeras, áudio e cooler, e por fim deixar a raiz somente leitura.
 
 | | **Line e Maze** (brick do curso) | **@Work** |
 |---|---|---|
-| Placa | BPI-M4 Zero com **8 GB** de eMMC | BPI-M4 Zero com **32 GB** de eMMC |
+| Placa | BPI-M4 Zero com **8 GB** de eMMC | BPI-M4 Zero com **4 GB** de RAM e **32 GB** de eMMC (a ROCK S0 não serve para o @Work, decisão de 09/12/2026) |
 | Sistema | **Armbian Bookworm** Minimal (Debian 12) | **Armbian Noble** (Ubuntu 24.04), para o **ROS2** |
 | Rede | `systemd-networkd` (netplan) | NetworkManager (`nmcli`) |
 | Cooler | não usa | usa (`fancontrol`, processamento alto constante) |
@@ -761,8 +761,9 @@ Deixe isso num script na pasta do usuário: [`instalacao/remonta.sh`](instalacao
 
 > Use `/` e não `/dev/mmcblk2p1` no remount: a numeração `mmcblk0`/`mmcblk1`/`mmcblk2` **muda**
 > (entre boots, e conforme há ou não cartão no slot). O fstab usa UUID, então ele não sofre com
-> isso. O `remonta.sh` e o "Desbloquear" do menu (`menuPrincipal/telaMenu.py`) do brick conferido
-> ainda usam `/dev/mmcblk2p1`.
+> isso. O `remonta.sh` e o "Desbloquear" do menu (`menuPrincipal/telaMenu.py`) deste repositório
+> já usam `/`. O brick conferido (apêndice C) tinha as versões antigas, com `/dev/mmcblk2p1`: copie
+> as de agora.
 
 **Verificação da raiz a cada boot** (evita boot falhando por partição corrompida).
 `sudo nano /etc/systemd/system/force-fsck-root.service`:
@@ -951,7 +952,7 @@ sudo update-initramfs -u -k all
 ```bash
 sudo systemctl disable --now apport avahi-daemon avahi-daemon.socket \
   cups cups-browsed ModemManager e2scrub_reap rng-tools-debian \
-  lm-sensors armbian-ramlog
+  lm-sensors
 sudo systemctl disable apt-daily.timer apt-daily-upgrade.timer man-db.timer \
   motd-news.timer dpkg-db-backup.timer e2scrub_all.timer
 sudo apt purge -y apport apport-symptoms modemmanager cups cups-daemon \
@@ -967,7 +968,14 @@ sudo apt purge -y apport apport-symptoms modemmanager cups cups-daemon \
 | `e2scrub_reap` | 746 ms | verificação de ext4 com LVM |
 | `rng-tools-debian` | 494 ms | entropia (o H618 tem RNG em hardware) |
 | `lm-sensors` | 340 ms | a temperatura útil vem do sysfs |
-| `armbian-ramlog` | 918 ms | estava na cadeia crítica; redundante com a raiz somente leitura |
+| `armbian-ramlog` | 918 ms | saiu no @Work (estava na cadeia crítica), mas **não é redundante** com a raiz somente leitura: veja abaixo |
+
+> **`armbian-ramlog` com a raiz somente leitura:** é ele que põe o `/var/log` em RAM (seção 14).
+> Desligado, o `/var/log` fica na raiz somente leitura, e o `rsyslog` e o resto que grava ali
+> falham. Só desligue se o `/var/log` tiver outro lugar gravável, por exemplo
+> `tmpfs /var/log tmpfs defaults,nosuid,nodev 0 0` no fstab (como no apêndice A). Depois de
+> reiniciar, confira com `findmnt /var/log`. No @Work ele foi desligado, e não ficou registrado se
+> havia esse `tmpfs`; por isso ele saiu do `systemctl disable` acima.
 
 > **Não faça purge de `plymouth`/`plymouth-theme-*`.** No Armbian, `plymouth-theme-*` casa com o
 > `armbian-plymouth-theme`, que é dependência do **lightdm**: o apt removeu em cascata
@@ -1414,7 +1422,7 @@ registrado nos arquivos antigos.
 
 | Item | Valor |
 |---|---|
-| Placa | Banana Pi BPI-M4 Zero com **32 GB** de eMMC |
+| Placa | Banana Pi BPI-M4 Zero com **4 GB** de RAM e **32 GB** de eMMC (só ela; a ROCK S0 não vai para o @Work, decisão de 09/12/2026) |
 | Sistema | **Armbian Noble** (Ubuntu 24.04), para usar o **ROS2** |
 | Kernel | 6.18 (6.18.44 no registro da otimização do boot) |
 | Raiz | ext4 **somente leitura** na eMMC + `/home` em partição separada gravável |

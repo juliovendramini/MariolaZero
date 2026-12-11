@@ -255,8 +255,17 @@ avisa se os triângulos estão no canto da entrada/saída (regra 3.9.9) ou se a 
 vermelha ou verde.
 
 **Importar do rcj.cloud:** o "Abrir" também aceita o JSON de mapa exportado pelo sistema oficial
-(`tiles`, `tileType`, `levelUp/levelDown`, `checkPoint`, `items`). A zona de resgate dele é
-ignorada (desenhe a área com a ferramenta **Área resgate**).
+(`tiles` em lista ou em dicionário `"x,y,z"`, `tileType`, `levelUp/levelDown`, `checkPoint`, `items`).
+Os andares do CMS viram camadas só onde a célula tem ponte (um andar = uma rampa de 20°). A área de
+resgate vem dos ladrilhos `ev1`/`ev2`/`ev3`, com a entrada e a saída marcadas neles; os triângulos o
+CMS não diz (o árbitro sorteia), então ficam em dois cantos permitidos. Área com ponte passando por
+cima não é importada. Para converter de uma vez e conferir o caminho com o oficial que vem no
+arquivo: `python ferramentas/importa_cms.py ARQUIVOS.json --pasta mapas/mundial --prefixo 2026_`.
+
+**Pistas do Mundial (`mapas/mundial/`):** 31 pistas da RoboCupJunior Rescue Line internacional, de
+2023 a 2026 (`AAAA_diaD_N.json`), convertidas dos exports oficiais. Em todas, o caminho calculado
+pelo simulador é igual ao oficial, ladrilho a ladrilho. Ficaram de fora 2023 dia 2 pistas 1 e 2, que
+têm uma ponte por cima da área de resgate.
 
 Formato próprio (`mapas/*.json`, fácil de editar na mão):
 
@@ -873,7 +882,10 @@ ladrilhos/          os 82 ladrilhos oficiais (1 mm por pixel) + ladrilhos.json
 ladrilhos_proprios/ ladrilhos próprios (imagem + proprios.json; ferramentas/LADRILHO_PROPRIO.md)
 fake_hw/            serial, smbus2, gpiod, firmware das placas, relógio virtual, camera.py (cv2.VideoCapture)
 libs_mariola/       cópia das libs do Mariola (reserva)
-mapas/              treino.json, completo.json, resgate.json e resgate_nivel1.json (OBR nível 1, sala 3 x 3)
+mapas/              treino.json, completo.json, resgate.json e resgate_nivel1.json (OBR nível 1, sala 3 x 3),
+                    pistas de competição de foto (e as versões nível 1 *_n1, feitas por um aluno)
+mapas/mundial/      31 pistas do Mundial 2023-2026 (exports oficiais convertidos)
+mapas/treino/       pistas de treino feitas por alunos (seguidor, cor, resgate, obstáculo em laço)
 exemplo_aluno/      programa de exemplo
 avalia.py           roda o programa em várias sementes e confere a meta dos desafios
 desafios/           desafios.json (a trilha L01-L15; L14 e L15 = área do nível 1 da OBR) e os mapas dos desafios
@@ -882,7 +894,8 @@ ferramentas/        importa_ladrilhos.py (refaz os ladrilhos a partir do rcj-res
                     gera_desafios.py, pista_surpresa.py (gerador de pistas sorteadas),
                     monta_portatil.py (pacote portátil para Windows),
                     foto_mapa.py + MAPA_DA_FOTO.md (mapa a partir de foto de uma pista de verdade),
-                    ladrilho_proprio.py + LADRILHO_PROPRIO.md (ladrilho próprio de foto ou desenho)
+                    ladrilho_proprio.py + LADRILHO_PROPRIO.md (ladrilho próprio de foto ou desenho),
+                    importa_cms.py (converte export do sistema oficial e confere o caminho)
 fotos_mapa/         o trabalho de cada foto do foto_mapa.py (fica fora do zip do laboratório)
 Simulador.bat       abre o simulador no Windows (com o Python de portatil/, se existir)
 Avaliar.bat         roda o avalia.py no Windows (idem)

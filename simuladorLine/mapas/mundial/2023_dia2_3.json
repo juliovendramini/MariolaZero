@@ -1,0 +1,339 @@
+{
+ "formato": "simuladorLine/1",
+ "regra": "RoboCupJunior Rescue Line 2026",
+ "nome": "Mundial 2023 2023_dia2_3",
+ "largura": 12,
+ "altura": 8,
+ "inicio": [
+  11,
+  4,
+  0
+ ],
+ "inicio_dir": null,
+ "tempo": 480.0,
+ "ladrilhos": [
+  {
+   "x": 3,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-6",
+   "rot": 270
+  },
+  {
+   "x": 4,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-64",
+   "rot": 90,
+   "lombadas": [
+    {
+     "pos": 0.5,
+     "eixo": "LO"
+    }
+   ]
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-21",
+   "rot": 0
+  },
+  {
+   "x": 3,
+   "y": 1,
+   "z": 0,
+   "tipo": "chegada",
+   "rot": 180
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 90,
+   "rampa": {
+    "sobe": "S",
+    "graus": 20
+   }
+  },
+  {
+   "x": 5,
+   "y": 2,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 90,
+   "rampa": {
+    "sobe": "S",
+    "graus": 20
+   }
+  },
+  {
+   "x": 5,
+   "y": 3,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 90
+  },
+  {
+   "x": 5,
+   "y": 4,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 90,
+   "rampa": {
+    "sobe": "N",
+    "graus": 20
+   }
+  },
+  {
+   "x": 6,
+   "y": 4,
+   "z": 0,
+   "tipo": "tile-22",
+   "rot": 270
+  },
+  {
+   "x": 7,
+   "y": 4,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 180,
+   "lombadas": [
+    {
+     "pos": 0.25,
+     "eixo": "LO"
+    },
+    {
+     "pos": 0.5,
+     "eixo": "LO"
+    },
+    {
+     "pos": 0.75,
+     "eixo": "LO"
+    }
+   ]
+  },
+  {
+   "x": 8,
+   "y": 4,
+   "z": 0,
+   "tipo": "tile-46",
+   "rot": 0
+  },
+  {
+   "x": 9,
+   "y": 4,
+   "z": 0,
+   "tipo": "tile-15",
+   "rot": 270
+  },
+  {
+   "x": 10,
+   "y": 4,
+   "z": 0,
+   "tipo": "tile-22",
+   "rot": 270
+  },
+  {
+   "x": 11,
+   "y": 4,
+   "z": 0,
+   "tipo": "tile-55",
+   "rot": 90
+  },
+  {
+   "x": 3,
+   "y": 5,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 0,
+   "checkpoint": true
+  },
+  {
+   "x": 4,
+   "y": 5,
+   "z": 0,
+   "tipo": "tile-5",
+   "rot": 0
+  },
+  {
+   "x": 5,
+   "y": 5,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 90,
+   "rampa": {
+    "sobe": "N",
+    "graus": 20
+   }
+  },
+  {
+   "x": 6,
+   "y": 5,
+   "z": 0,
+   "tipo": "tile-20",
+   "rot": 90
+  },
+  {
+   "x": 8,
+   "y": 5,
+   "z": 0,
+   "tipo": "tile-16_2",
+   "rot": 180
+  },
+  {
+   "x": 9,
+   "y": 5,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 270
+  },
+  {
+   "x": 10,
+   "y": 5,
+   "z": 0,
+   "tipo": "tile-3",
+   "rot": 180
+  },
+  {
+   "x": 11,
+   "y": 5,
+   "z": 0,
+   "tipo": "tile-21",
+   "rot": 0
+  },
+  {
+   "x": 3,
+   "y": 6,
+   "z": 0,
+   "tipo": "tile-6",
+   "rot": 270,
+   "checkpoint": true
+  },
+  {
+   "x": 4,
+   "y": 6,
+   "z": 0,
+   "tipo": "tile-16",
+   "rot": 0
+  },
+  {
+   "x": 5,
+   "y": 6,
+   "z": 0,
+   "tipo": "tile-15",
+   "rot": 0
+  },
+  {
+   "x": 6,
+   "y": 6,
+   "z": 0,
+   "tipo": "tile-22",
+   "rot": 90
+  },
+  {
+   "x": 8,
+   "y": 6,
+   "z": 0,
+   "tipo": "tile-20",
+   "rot": 90
+  },
+  {
+   "x": 9,
+   "y": 6,
+   "z": 0,
+   "tipo": "tile-57",
+   "rot": 180,
+   "checkpoint": true
+  },
+  {
+   "x": 10,
+   "y": 6,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 0,
+   "obstaculos": [
+    {
+     "larg": 60,
+     "comp": 60,
+     "altura": 150,
+     "ang": 0,
+     "fixo": false,
+     "massa_kg": 1.5,
+     "u": 150,
+     "v": 150
+    }
+   ]
+  },
+  {
+   "x": 11,
+   "y": 6,
+   "z": 0,
+   "tipo": "tile-15",
+   "rot": 270
+  },
+  {
+   "x": 3,
+   "y": 7,
+   "z": 0,
+   "tipo": "tile-12",
+   "rot": 90
+  },
+  {
+   "x": 8,
+   "y": 7,
+   "z": 0,
+   "tipo": "tile-80",
+   "rot": 270
+  },
+  {
+   "x": 9,
+   "y": 7,
+   "z": 0,
+   "tipo": "tile-11",
+   "rot": 0
+  },
+  {
+   "x": 10,
+   "y": 7,
+   "z": 0,
+   "tipo": "tile-8",
+   "rot": 0
+  },
+  {
+   "x": 11,
+   "y": 7,
+   "z": 0,
+   "tipo": "tile-21",
+   "rot": 90
+  }
+ ],
+ "zona_resgate": {
+  "x": 0,
+  "y": 4,
+  "larg": 3,
+  "alt": 4,
+  "nivel": 2,
+  "entrada": {
+   "lado": "L",
+   "i": 1
+  },
+  "saida": {
+   "lado": "L",
+   "i": 3
+  },
+  "verde": "NE",
+  "vermelho": "SO",
+  "obstaculos": [],
+  "detritos": 0,
+  "cor_parede": [
+   200,
+   200,
+   205
+  ],
+  "vitimas": null,
+  "falsas": 0
+ },
+ "altura_camada": 109.2
+}

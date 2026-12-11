@@ -1,0 +1,273 @@
+{
+ "formato": "simuladorLine/1",
+ "regra": "RoboCupJunior Rescue Line 2026",
+ "nome": "pista_resgate",
+ "largura": 10,
+ "altura": 4,
+ "inicio": [
+  3,
+  3,
+  0
+ ],
+ "inicio_dir": "L",
+ "tempo": 480.0,
+ "ladrilhos": [
+  {
+   "x": 4,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-21",
+   "rot": 0
+  },
+  {
+   "x": 5,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-6",
+   "rot": 270,
+   "checkpoint": true
+  },
+  {
+   "x": 6,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-27",
+   "rot": 90
+  },
+  {
+   "x": 7,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 0
+  },
+  {
+   "x": 8,
+   "y": 0,
+   "z": 0,
+   "tipo": "tile-6",
+   "rot": 0
+  },
+  {
+   "x": 9,
+   "y": 0,
+   "z": 0,
+   "tipo": "branco",
+   "rot": 0
+  },
+  {
+   "x": 4,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-22",
+   "rot": 180
+  },
+  {
+   "x": 5,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-29",
+   "rot": 90
+  },
+  {
+   "x": 6,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-6",
+   "rot": 180
+  },
+  {
+   "x": 7,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 0,
+   "obstaculos": [
+    {
+     "larg": 60,
+     "comp": 60,
+     "altura": 150,
+     "ang": 0,
+     "fixo": false,
+     "massa_kg": 1.5,
+     "u": 162,
+     "v": 150
+    }
+   ]
+  },
+  {
+   "x": 8,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-30",
+   "rot": 180
+  },
+  {
+   "x": 9,
+   "y": 1,
+   "z": 0,
+   "tipo": "tile-6",
+   "rot": 0,
+   "checkpoint": true
+  },
+  {
+   "x": 4,
+   "y": 2,
+   "z": 0,
+   "tipo": "branco",
+   "rot": 0
+  },
+  {
+   "x": 5,
+   "y": 2,
+   "z": 0,
+   "tipo": "branco",
+   "rot": 0
+  },
+  {
+   "x": 6,
+   "y": 2,
+   "z": 0,
+   "tipo": "branco",
+   "rot": 0
+  },
+  {
+   "x": 7,
+   "y": 2,
+   "z": 0,
+   "tipo": "branco",
+   "rot": 0
+  },
+  {
+   "x": 8,
+   "y": 2,
+   "z": 0,
+   "tipo": "branco",
+   "rot": 0
+  },
+  {
+   "x": 9,
+   "y": 2,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 90,
+   "rampa": {
+    "sobe": "S",
+    "graus": 25
+   }
+  },
+  {
+   "x": 0,
+   "y": 3,
+   "z": 0,
+   "tipo": "branco",
+   "rot": 0
+  },
+  {
+   "x": 1,
+   "y": 3,
+   "z": 0,
+   "tipo": "chegada",
+   "rot": 180
+  },
+  {
+   "x": 2,
+   "y": 3,
+   "z": 0,
+   "tipo": "branco",
+   "rot": 0
+  },
+  {
+   "x": 3,
+   "y": 3,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 0
+  },
+  {
+   "x": 4,
+   "y": 3,
+   "z": 0,
+   "tipo": "tile-18",
+   "rot": 0,
+   "lombadas": [
+    {
+     "pos": 0.54,
+     "eixo": "LO"
+    }
+   ]
+  },
+  {
+   "x": 5,
+   "y": 3,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 0,
+   "rampa": {
+    "sobe": "L",
+    "graus": 25
+   }
+  },
+  {
+   "x": 6,
+   "y": 3,
+   "z": 0,
+   "tipo": "tile-0",
+   "rot": 0
+  },
+  {
+   "x": 7,
+   "y": 3,
+   "z": 0,
+   "tipo": "tile-11",
+   "rot": 0,
+   "lombadas": [
+    {
+     "pos": 0.49,
+     "eixo": "LO"
+    }
+   ]
+  },
+  {
+   "x": 8,
+   "y": 3,
+   "z": 0,
+   "tipo": "gangorra",
+   "rot": 0,
+   "gangorra": {
+    "graus": 15
+   }
+  },
+  {
+   "x": 9,
+   "y": 3,
+   "z": 0,
+   "tipo": "tile-6",
+   "rot": 90
+  }
+ ],
+ "zona_resgate": {
+  "x": 0,
+  "y": 0,
+  "larg": 4,
+  "alt": 3,
+  "entrada": {
+   "lado": "L",
+   "i": 0
+  },
+  "saida": {
+   "lado": "S",
+   "i": 1
+  },
+  "verde": "NO",
+  "vermelho": "SE",
+  "obstaculo": null,
+  "cor_parede": [
+   200,
+   200,
+   205
+  ],
+  "vitimas": null,
+  "falsas": 0
+ }
+}

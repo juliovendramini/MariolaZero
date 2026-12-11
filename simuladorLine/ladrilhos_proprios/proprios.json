@@ -27,6 +27,134 @@
      "rumo": "O"
     }
    }
+  },
+  "tile_1_espelhado": {
+   "imagem": "tile_1_espelhado.png",
+   "largura": 1,
+   "altura": 1,
+   "descricao": "tile-1 espelhado (feito por um aluno)",
+   "_fonte": "desenho tile-1-espelhado.png",
+   "pecas": {
+    "0,0": {
+     "caminhos": {
+      "L": "O",
+      "O": "L"
+     }
+    }
+   }
+  },
+  "tile_28_espelhado_verde": {
+   "imagem": "tile_28_espelhado_verde.png",
+   "largura": 1,
+   "altura": 1,
+   "descricao": "tile-28 espelhado (com verdes) (feito por um aluno)",
+   "_fonte": "desenho tile-28-espelhado-verde.png",
+   "pecas": {
+    "0,0": {
+     "caminhos": {
+      "O": "L",
+      "L": "O"
+     },
+     "intersecoes": 2
+    }
+   }
+  },
+  "tile_29_espelhado_verde": {
+   "imagem": "tile_29_espelhado_verde.png",
+   "largura": 1,
+   "altura": 1,
+   "descricao": "tile-29 espelhado (com verdes) (feito por um aluno)",
+   "_fonte": "desenho tile-29-espelhado-verde.png",
+   "pecas": {
+    "0,0": {
+     "caminhos": {
+      "O": "S",
+      "S": "O"
+     },
+     "intersecoes": 2
+    }
+   }
+  },
+  "tile_3_duplo": {
+   "imagem": "tile_3_duplo.png",
+   "largura": 1,
+   "altura": 1,
+   "descricao": "tile-3 duplo (duas curvas) (feito por um aluno)",
+   "_fonte": "desenho tile-3-duplo.png",
+   "pecas": {
+    "0,0": {
+     "caminhos": {
+      "N": "L",
+      "L": "N",
+      "O": "S",
+      "S": "O"
+     }
+    }
+   }
+  },
+  "tile_51_duplo": {
+   "imagem": "tile_51_duplo.png",
+   "largura": 1,
+   "altura": 1,
+   "descricao": "tile-51 duplo (duas diagonais) (feito por um aluno)",
+   "_fonte": "desenho tile-51-duplo.png",
+   "pecas": {
+    "0,0": {
+     "caminhos": {
+      "N": "L",
+      "L": "N",
+      "O": "S",
+      "S": "O"
+     }
+    }
+   }
+  },
+  "tile_56_espelhado": {
+   "imagem": "tile_56_espelhado.png",
+   "largura": 1,
+   "altura": 1,
+   "descricao": "tile-56 espelhado (feito por um aluno)",
+   "_fonte": "desenho tile-56-espelhado.png",
+   "pecas": {
+    "0,0": {
+     "caminhos": {
+      "L": "O",
+      "O": "L"
+     }
+    }
+   }
+  },
+  "tile_71_duplo": {
+   "imagem": "tile_71_duplo.png",
+   "largura": 1,
+   "altura": 1,
+   "descricao": "tile-71 duplo (duas diagonais) (feito por um aluno)",
+   "_fonte": "desenho tile-71-duplo.png",
+   "pecas": {
+    "0,0": {
+     "caminhos": {
+      "N": "L",
+      "L": "N",
+      "O": "S",
+      "S": "O"
+     }
+    }
+   }
+  },
+  "zig_zag": {
+   "imagem": "zig_zag.png",
+   "largura": 1,
+   "altura": 1,
+   "descricao": "ziguezague (feito por um aluno)",
+   "_fonte": "desenho zig_zag.png",
+   "pecas": {
+    "0,0": {
+     "caminhos": {
+      "L": "O",
+      "O": "L"
+     }
+    }
+   }
   }
  }
 }

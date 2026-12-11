@@ -126,6 +126,9 @@ class Mapa:
         self.versao = 0
         self._cache = None
         self._idx_celula = None
+        # altura de uma camada (mm): escolhe o ladrilho de uma célula com ponte pela altura em que o
+        # caminho chega. Os mapas do CMS usam um andar por rampa (20°: ~109 mm), não 250
+        self.altura_camada = ALTURA_CAMADA
         self.zona = None             # área de resgate (dict) ou None
         self._zona_cels = {}         # (x, y) -> chave do passo da área
         self._zona_ver = 0
@@ -255,7 +258,10 @@ class Mapa:
         if len(cel) == 1:
             return cel[0]
         if h is not None:
-            return min(cel, key=lambda c: abs(self.camada_borda(c, OPOSTA[d]) * ALTURA_CAMADA - h))
+            # empate (meia rampa: curva de rampa entrando de lado) vai para a camada de cima, como no CMS
+            # (passar por um ladrilho de rampa sobe um andar)
+            return min(cel, key=lambda c: abs(self.camada_borda(c, OPOSTA[d]) * self.altura_camada - h
+                                              - 0.1 * self.altura_camada))
         alvo = self.camada_borda(t, d)
         for c in cel:
             if self.camada_borda(c, OPOSTA[d]) == alvo:
@@ -309,7 +315,8 @@ class Mapa:
             erro = 'sem ladrilho de início'
         else:
             entrada = self._entrada_inicio(t)
-            h = 0.0
+            # início numa ponte (camada 1, como nos mapas do Mundial que começam num andar de cima)
+            h = t['z'] * self.altura_camada
             while True:
                 cam = self.caminhos(t)
                 if self.eh_chegada(t):
@@ -354,7 +361,7 @@ class Mapa:
         # ladrilhos fora do caminho ficam no chão da camada deles (z x 250 mm)
         for k, t in self.ladrilhos.items():
             if k not in bases:
-                bases[k] = t['z'] * ALTURA_CAMADA
+                bases[k] = t['z'] * self.altura_camada
         indices = {}
         for i, p in enumerate(passos):
             indices.setdefault(p['k'], []).append(i)
@@ -407,7 +414,7 @@ class Mapa:
             s0 = min(s.values())
             sobe = TAM * math.tan(math.radians(chave[1]))
             for k in grupo:
-                bases[k] = k[2] * ALTURA_CAMADA + (s[k] - s0) * sobe
+                bases[k] = k[2] * self.altura_camada + (s[k] - s0) * sobe
         return bases
 
     def _base_entrando(self, t, entrada, h):
@@ -451,7 +458,7 @@ class Mapa:
         return self._dados()['indices'].get(k, [])
 
     def base(self, t):
-        return self._dados()['bases'].get(self.chave(t), t['z'] * ALTURA_CAMADA)
+        return self._dados()['bases'].get(self.chave(t), t['z'] * self.altura_camada)
 
     # ------------------------------------------------------------------ altura do piso
     def eixo_gangorra(self, t):
@@ -973,6 +980,8 @@ class Mapa:
              'tempo': self.tempo, 'ladrilhos': lads}
         if self.zona:
             d['zona_resgate'] = json.loads(json.dumps(self.zona))
+        if self.altura_camada != ALTURA_CAMADA:
+            d['altura_camada'] = round(self.altura_camada, 1)
         return d
 
     def salvar(self, caminho):
@@ -982,7 +991,7 @@ class Mapa:
 
     @classmethod
     def de_dict(cls, d):
-        if 'tiles' in d and 'formato' not in d:
+        if 'tiles' in d and 'formato' not in d:      # export do CMS oficial (lista ou dicionário)
             return cls.importar_cms(d)
         m = cls(int(d['largura']), int(d['altura']), d.get('nome', 'mapa'))
         for t in d['ladrilhos']:
@@ -998,6 +1007,7 @@ class Mapa:
             m.ladrilhos[(n['x'], n['y'], n['z'])] = n
         m.inicio = tuple(d['inicio']) if d.get('inicio') else None
         m.inicio_dir = d.get('inicio_dir')
+        m.altura_camada = float(d.get('altura_camada', ALTURA_CAMADA))
         m.tempo = float(d.get('tempo', TEMPO_RODADA))
         if d.get('zona_resgate'):
             z = nova_zona(0, 0)
@@ -1022,11 +1032,27 @@ class Mapa:
 
     @classmethod
     def importar_cms(cls, d):
-        """Mapa exportado do sistema oficial (rcj-rescue-cms / rcj.cloud)."""
-        m = cls(int(d.get('width', 1)), int(d.get('height', 1)), d.get('name', 'importado'))
+        """Mapa exportado do sistema oficial (rcj-rescue-cms / rcj.cloud).
+
+        Os mapas do Mundial (2023-2026) vêm com 'tiles' num dicionário {"x,y,z": ladrilho}, o número de
+        linhas em 'length' e o de andares em 'height', e a área de resgate em ladrilhos ev1 (meio), ev2
+        (parede) e ev3 (canto), com evacEntrance/evacExit = lado do vão em graus (0 = cima). Os exports
+        antigos tinham uma lista e 'height' = linhas: os dois valem (o tamanho também sai dos ladrilhos)."""
+        tiles = d['tiles']
+        tiles = list(tiles.values()) if isinstance(tiles, dict) else list(tiles)
+        larg = max([int(d.get('width', 1))] + [int(t['x']) + 1 for t in tiles])
+        linhas = d.get('length') if 'length' in d else d.get('height', 1)
+        alt = max([int(linhas or 1)] + [int(t['y']) + 1 for t in tiles])
+        m = cls(larg, alt, d.get('name', 'importado'))
+        m.altura_camada = TAM * math.tan(math.radians(20))   # um andar do CMS = uma rampa de 20°
         avisos = []
-        for t in d['tiles']:
+        evac = []
+        for t in tiles:
             tt = t.get('tileType')
+            img = tt.get('image', '') if isinstance(tt, dict) else ''
+            if img.startswith('ev') and img[2:3].isdigit():
+                evac.append(t)
+                continue
             nome = None
             if isinstance(tt, dict):
                 nome = m.cat.por_id_cms.get(tt.get('_id')) or m.cat.por_imagem_cms.get(tt.get('image', ''))
@@ -1066,11 +1092,71 @@ class Mapa:
                 ob = dict(OBSTACULO_PADRAO)
                 ob.update({'u': round(u), 'v': round(v)})
                 n['obstaculos'].append(ob)
+        # O z do CMS é o andar (0, 1, 2...: um ladrilho pode estar no andar 2 sem nada embaixo); aqui z é a
+        # camada da célula (só para ponte: a altura vem das rampas no caminho). Renumera por célula.
+        novo_z = {}
+        for (x, y) in {(k[0], k[1]) for k in m.ladrilhos}:
+            for i, zz in enumerate(sorted(k[2] for k in m.ladrilhos if k[:2] == (x, y))):
+                novo_z[(x, y, zz)] = i
+        lads = {}
+        for k, t in m.ladrilhos.items():
+            nk = (k[0], k[1], novo_z[k])
+            t['z'] = nk[2]
+            lads[nk] = t
+        m.ladrilhos = lads
+        if evac:
+            avisos += m._zona_do_cms(evac)
         st = d.get('startTile') or {}
         if st and st.get('x', -1) >= 0:
             k = (int(st['x']), int(st['y']), int(st.get('z', 0)))
+            k = (k[0], k[1], novo_z.get(k, k[2]))
             if k in m.ladrilhos:
                 m.inicio = k
         m.avisos_importacao = avisos
         m.mudou()
         return m
+
+    def _zona_do_cms(self, evac):
+        """Área de resgate a partir dos ladrilhos ev* do CMS: o retângulo deles, a entrada e a saída
+        (evacEntrance/evacExit em graus: 0 = N, 90 = L, 180 = S, 270 = O) e os triângulos (o CMS não
+        diz onde: o árbitro sorteia; ficam em dois cantos permitidos, de preferência opostos)."""
+        zs = {int(t.get('z', 0)) for t in evac}
+        if zs != {0}:
+            return [f'área de resgate no andar {sorted(zs)}: não importada (o simulador só tem a área no chão)']
+        xs = [int(t['x']) for t in evac]
+        ys = [int(t['y']) for t in evac]
+        x0, y0 = min(xs), min(ys)
+        larg, alt = max(xs) - x0 + 1, max(ys) - y0 + 1
+        if larg * alt != len({(int(t['x']), int(t['y'])) for t in evac}):
+            return [f'área de resgate não é um retângulo cheio ({larg}x{alt}): não importada']
+        lado = {0: 'N', 90: 'L', 180: 'S', 270: 'O'}
+        aberturas = {}
+        for t in evac:
+            for campo, chave in (('evacEntrance', 'entrada'), ('evacExit', 'saida')):
+                g = t.get(campo, -1)
+                if g is None or int(g) < 0:
+                    continue
+                ld = lado.get(int(g) % 360)
+                if ld is None:
+                    continue
+                i = int(t['x']) - x0 if ld in ('N', 'S') else int(t['y']) - y0
+                aberturas[chave] = {'lado': ld, 'i': i}
+        if set(aberturas) != {'entrada', 'saida'}:
+            return ['área de resgate sem entrada ou sem saída marcada: não importada']
+        for k in [k for k in self.ladrilhos if (x0 <= k[0] < x0 + larg and y0 <= k[1] < y0 + alt)]:
+            del self.ladrilhos[k]
+        self.coloca_zona(x0, y0, larg, alt)
+        self.zona.update(aberturas)
+        proib = self.cantos_proibidos()
+        livres = [c for c in CANTOS if c not in proib]
+        par = next(((a, b) for a, b in (('NO', 'SE'), ('NE', 'SO'), ('SE', 'NO'), ('SO', 'NE'))
+                    if a in livres and b in livres), None)
+        if par is None and len(livres) >= 2:
+            par = (livres[0], livres[1])
+        if par:
+            self.zona['verde'], self.zona['vermelho'] = par
+        self.aplica_zona()
+        av = []
+        if (larg, alt) not in TAMANHOS_ZONA:
+            av.append(f'área de resgate de {larg}x{alt} ladrilhos (o simulador espera 4x3, 3x4 ou 3x3)')
+        return av
